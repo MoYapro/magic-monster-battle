@@ -159,3 +159,10 @@ func test_choose_paths_does_not_mutate_pool() -> void:
 	var before := pool.duplicate()
 	RunProgress.choose_paths(pool, _rng(3))
 	assert_eq(pool, before)
+
+
+func test_new_game_mages_start_with_three_mana_allowance() -> void:
+	var run := _run()
+	RunProgress.start_new_game(run, _rng(1))
+	for mage: MageData in run.mages:
+		assert_eq(mage.mana_allowance, 3)

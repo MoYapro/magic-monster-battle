@@ -212,7 +212,7 @@ All three mages share a single mana pool that persists between battles.
 - Each mage's focus element adds additional mana every round
 - **Post-battle refill:** 50% of max mana (e.g. +5 if max is 10)
 - **Mana cap** is determined by mage items (TBD — treat as a future variable in design choices until then)
-- Each mage has a **max mana spend per round** stat that limits how much of the pool they can draw in a single turn; this stat is upgradeable
+- Each mage has a **max mana spend per round** stat that limits how much of the pool they can draw in a single turn; this stat is upgradeable (starts at 3, so 3-cost spells like Frost and the Bomb tip need an upgrade first)
 
 **On each turn:** the player freely allocates mana across any number of wands, up to each mage's spend cap. If at least one slot on a wand is fully charged, that wand can be zapped. Multiple wands can be zapped in the same turn.
 

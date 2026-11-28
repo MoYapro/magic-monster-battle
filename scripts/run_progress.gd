@@ -28,6 +28,7 @@ static func generate_loot(run: Object, killed: Array[EnemyData], rng: RandomNumb
 
 const STARTER_MAGES := ["Lyra", "Eron", "Vael"]
 const STARTER_MAGE_HP := 30
+const STARTER_MANA_ALLOWANCE := 3  # a 3-cost spell (Frost, Bomb) plus tip needs 4: the first upgrade unlocks it
 const STARTER_WAND_COUNT := 4
 const REROLL_BODY_SPELLS := 4
 const PATH_CHOICE_COUNT := 2
@@ -36,7 +37,7 @@ const PATH_CHOICE_COUNT := 2
 static func start_new_game(run: Object, rng: RandomNumberGenerator) -> void:
 	var mages: Array[MageData] = []
 	for mage_name: String in STARTER_MAGES:
-		mages.append(MageData.new(mage_name, STARTER_MAGE_HP))
+		mages.append(MageData.new(mage_name, STARTER_MAGE_HP, STARTER_MANA_ALLOWANCE))
 	run.mages = mages
 	run.wands.clear()
 	for _i in mages.size():
