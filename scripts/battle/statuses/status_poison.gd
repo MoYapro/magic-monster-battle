@@ -1,7 +1,7 @@
 class_name StatusPoison extends StatusData
 
 
-func _init(p_stacks: int) -> void:
+func _init(p_stacks: int = 1) -> void:
 	stacks = p_stacks
 	display_name = "POISON"
 	display_color = Color(0.50, 0.20, 0.65)

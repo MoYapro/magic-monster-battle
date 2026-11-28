@@ -19,5 +19,6 @@ func duplicate() -> CombatantState:
 	var s := CombatantState.new()
 	s.hp = hp
 	s.shield = shield
-	s.statuses = statuses.duplicate()
+	for status: StatusData in statuses:
+		s.statuses.append(status.copy())
 	return s

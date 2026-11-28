@@ -1,7 +1,7 @@
 class_name StatusWet extends StatusData
 
 
-func _init(p_stacks: int) -> void:
+func _init(p_stacks: int = 1) -> void:
 	stacks = p_stacks
 	display_name = "WET"
 	display_color = Color(0.25, 0.55, 0.90)

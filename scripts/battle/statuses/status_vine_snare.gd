@@ -1,7 +1,7 @@
 class_name StatusVineSnare extends StatusData
 
 
-func _init(enemy_id: String) -> void:
+func _init(enemy_id: String = "") -> void:
 	source_enemy_id = enemy_id
 	display_name = "VINE SNARE"
 	display_color = Color(0.20, 0.55, 0.15)

@@ -7,6 +7,15 @@ var icon: String = "●"
 var source_enemy_id: String = ""
 
 
+# Fresh instance with the same field values; battle states must never share statuses.
+func copy() -> StatusData:
+	var clone: StatusData = get_script().new()
+	for prop: Dictionary in get_property_list():
+		if prop["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			clone.set(prop["name"], get(prop["name"]))
+	return clone
+
+
 func get_label() -> String:
 	return display_name
 

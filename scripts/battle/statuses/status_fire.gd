@@ -1,7 +1,7 @@
 class_name StatusFire extends StatusData
 
 
-func _init(p_stacks: int) -> void:
+func _init(p_stacks: int = 1) -> void:
 	stacks = p_stacks
 	display_name = "FIRE"
 	display_color = Color(0.95, 0.42, 0.05)
