@@ -43,3 +43,8 @@ func test_every_starter_biome_spawns_no_blocking_obstacles_on_level_1() -> void:
 		for _i in 10:
 			var obstacles: Array = BattleComposer.compose(biome, 1, rng)["obstacles"]
 			assert_false(obstacles.any(func(o: ObstacleData) -> bool: return o.is_blocking), biome.name)
+
+
+func test_shield_ogre_stays_below_stone_giant() -> void:
+	# Keeps Stone Giants out of Mountain hordes (the easier half of the pool).
+	assert_lt(ShieldOgre.new().difficulty_rating, StoneGiant.new().difficulty_rating)
