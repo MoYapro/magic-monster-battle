@@ -52,20 +52,59 @@ func _frozen_stacks_after(wet: int, incoming_frozen: int) -> int:
 	return (frozen[0] as StatusFrozen).stacks if frozen.size() > 0 else 0
 
 
+func _enemy_hp(s: BattleState) -> int:
+	return (s.enemies["e1"] as EnemyState).combatant.hp
+
+
 func test_3_wet_plus_1_frozen_gives_1_frozen() -> void:
 	assert_eq(_frozen_stacks_after(3, 1), 1)
 
 
-func test_12_wet_plus_1_frozen_gives_2_frozen() -> void:
-	assert_eq(_frozen_stacks_after(12, 1), 2)
+func test_4_wet_adds_one_frozen_turn() -> void:
+	assert_eq(_frozen_stacks_after(4, 1), 2)
 
 
-func test_29_wet_plus_1_frozen_gives_3_frozen() -> void:
-	assert_eq(_frozen_stacks_after(29, 1), 3)
+func test_full_wet_adds_two_frozen_turns() -> void:
+	assert_eq(_frozen_stacks_after(10, 1), 3)
 
 
 func test_3_wet_plus_2_frozen_gives_2_frozen() -> void:
 	assert_eq(_frozen_stacks_after(3, 2), 2)
+
+
+func test_freezing_wet_deals_two_damage_per_wet_stack() -> void:
+	var s := _make_state()
+	s.add_enemy_status("e1", StatusWet.new(3))
+	s.add_enemy_status("e1", StatusFrozen.new())
+	assert_eq(_enemy_hp(s), 14)
+
+
+func test_shatter_damage_is_capped_by_the_wet_cap() -> void:
+	var s := _make_state()
+	(s.enemies["e1"] as EnemyState).combatant.hp = 100
+	s.add_enemy_status("e1", StatusWet.new(40))
+	s.add_enemy_status("e1", StatusFrozen.new())
+	assert_eq(_enemy_hp(s), 80)
+
+
+func test_freezing_a_wet_mage_shatters_too() -> void:
+	var s := _make_state()
+	s.add_mage_status(0, StatusWet.new(5))
+	s.add_mage_status(0, StatusFrozen.new())
+	assert_eq((s.mages[0] as MageState).combatant.hp, 20)
+
+
+func test_wet_is_capped_on_creation() -> void:
+	assert_eq(StatusWet.new(25).stacks, StatusWet.MAX_STACKS)
+
+
+func test_merged_wet_is_capped() -> void:
+	var s := _make_state()
+	s.add_enemy_status("e1", StatusWet.new(8))
+	s.add_enemy_status("e1", StatusWet.new(5))
+	var wets: Array = (s.enemies["e1"] as EnemyState).combatant.statuses.filter(
+			func(x: StatusData) -> bool: return x is StatusWet)
+	assert_eq((wets[0] as StatusWet).stacks, 10)
 
 
 func test_wet_is_removed_when_frozen_applied() -> void:

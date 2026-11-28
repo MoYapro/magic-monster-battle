@@ -377,6 +377,9 @@ func _apply_on_hit_effects(
 					state.add_enemy_status(eid, StatusPoison.new(stacks))
 			"freeze":
 				state.add_enemy_status(eid, StatusFrozen.new())
+				if (state.enemies[eid] as EnemyState).combatant.hp <= 0:
+					state.kill_enemy(eid, setup)  # shattered by freezing its wet stacks
+					return
 			"stun":
 				(state.enemies[eid] as EnemyState).stunned_turns = effect.get("turns", 1)
 			"blind":

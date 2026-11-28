@@ -125,6 +125,15 @@ func test_frost_applies_frozen_to_enemy() -> void:
 	assert_gt(frozen.size(), 0)
 
 
+func test_frost_shatter_can_kill_a_soaked_enemy() -> void:
+	var enemy := EnemyData.new("e1", "Target", 20, Vector2i(1, 1), Color.RED)
+	var setup := _make_setup(SpellFrost.create(), enemy)
+	var state := _make_state(setup)
+	state.add_enemy_status("e1", StatusWet.new(10))
+	var result := ActionZapWand.new(0, Vector2i(0, 0)).apply(state, setup).state
+	assert_false(result.enemies.has("e1"))
+
+
 func test_poison_on_hit_applies_poison_stacks_to_enemy() -> void:
 	var spell := SpellVenom.create()
 	var enemy := EnemyData.new("e1", "Target", 20, Vector2i(1, 1), Color.RED)
