@@ -4,6 +4,8 @@ class_name LootRoller
 
 const MAX_PICKS := 3
 const RANDOM_DROP_CHANCE := 0.01
+const DEFAULT_DROP_WEIGHT := 3
+const DROP_WEIGHTS := {"amplify": 1}  # spell_id -> weight; rarer than the default
 
 
 static func roll_drops(killed: Array[EnemyData], rng: RandomNumberGenerator) -> Array[SpellData]:
@@ -19,7 +21,23 @@ static func roll_drop(enemy: EnemyData, rng: RandomNumberGenerator) -> SpellData
 	if rng.randf() < RANDOM_DROP_CHANCE:
 		var any := SpellRegistry.all_body_spells() + SpellRegistry.all_tip_spells()
 		return any[rng.randi_range(0, any.size() - 1)]
-	return enemy.drop_pool[rng.randi_range(0, enemy.drop_pool.size() - 1)]
+	return pick_weighted(enemy.drop_pool, rng)
+
+
+static func drop_weight(spell: SpellData) -> int:
+	return DROP_WEIGHTS.get(spell.spell_id, DEFAULT_DROP_WEIGHT)
+
+
+static func pick_weighted(pool: Array[SpellData], rng: RandomNumberGenerator) -> SpellData:
+	var total := 0
+	for spell: SpellData in pool:
+		total += drop_weight(spell)
+	var roll := rng.randi_range(0, total - 1)
+	for spell: SpellData in pool:
+		roll -= drop_weight(spell)
+		if roll < 0:
+			return spell
+	return pool[-1]
 
 
 # Drops count as picked once they have left the loot area.

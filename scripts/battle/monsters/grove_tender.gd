@@ -7,7 +7,7 @@ func _init() -> void:
 	main_role = MonsterRole.Type.HEALER
 	difficulty_rating = 28
 	traits = [MonsterTraitRegen.new(5), MonsterTraitWetHealing.new(10)]
-	drop_pool = [SpellAmplify.create(), SpellShield.create()]
+	drop_pool = [SpellShield.create(), SpellVenom.create()]
 	action_pool = [
 		MonsterActionAttack.new("Root Lash", 5),
 		MonsterActionHeal.new("Mend", 25),

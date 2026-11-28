@@ -6,7 +6,7 @@ func _init() -> void:
 	description = "A robed sorcerer wielding blizzards and frost bolts to freeze and shatter foes."
 	main_role = MonsterRole.Type.MAGE
 	difficulty_rating = 33
-	drop_pool = [SpellFrost.create(), SpellAmplify.create()]
+	drop_pool = [SpellFrost.create(), SpellConductor.create()]
 	action_pool = [
 		MonsterActionAttack.new("Ice Bolt", 11, 2),
 		MonsterActionAttack.new("Blizzard", 8, 3),

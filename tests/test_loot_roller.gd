@@ -84,3 +84,26 @@ func test_rare_random_drop_can_leave_the_pool() -> void:
 		if LootRoller.roll_drop(enemy, rng).spell_id != "bone":
 			foreign += 1
 	assert_gt(foreign, 0)
+
+
+func test_amplify_has_a_lower_drop_weight() -> void:
+	assert_lt(LootRoller.drop_weight(SpellAmplify.create()), LootRoller.drop_weight(SpellEmber.create()))
+
+
+func test_amplify_drops_about_a_quarter_from_a_two_spell_pool() -> void:
+	var enemy := _enemy("e0", [SpellAmplify.create(), SpellEmber.create()])
+	var rng := _rng(3)
+	var amplify := 0
+	for _i in 2000:
+		if LootRoller.roll_drop(enemy, rng).spell_id == "amplify":
+			amplify += 1
+	assert_between(amplify, 400, 620)
+
+
+func test_weighted_pick_uses_every_spell() -> void:
+	var pool: Array[SpellData] = [SpellAmplify.create(), SpellEmber.create(), SpellBone.create()]
+	var rng := _rng(5)
+	var seen := {}
+	for _i in 200:
+		seen[LootRoller.pick_weighted(pool, rng).spell_id] = true
+	assert_eq(seen.size(), 3)

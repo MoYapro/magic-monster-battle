@@ -299,6 +299,7 @@ All three mages share a single mana pool that persists between battles.
 
 ### Loot
 - [x] Each killed monster drops one spell from its own pool (2–3 spells); 1% chance of any spell instead, tips included
+- [x] Drop weights: Amplify drops at a third of a normal spell's weight (`LootRoller.DROP_WEIGHTS`) and only Stone Giant, Witch and Fallen Paladin carry it
 - [x] Every killed monster drops a spell into the loot area; the player may pick up at most 3 of them per battle (putting one back frees the pick)
 - [x] One empty wand dropped per battle by the biome; longest body chain capped by layer (3 / 5 / 10), 50% chance of a tip spell
 - [x] Tip spells only come from biome wands and the rare random drop
