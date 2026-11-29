@@ -14,6 +14,7 @@ var drop_pool: Array[SpellData] = []
 var action_pool: Array[MonsterActionData] = []
 var traits: Array[MonsterTraitData] = []
 var description: String = ""
+var is_boss: bool = false  # its death routs every other monster
 
 
 func pick_action_index(state: BattleState, setup: BattleSetup, rng: RandomNumberGenerator) -> int:

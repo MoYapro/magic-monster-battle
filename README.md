@@ -305,6 +305,9 @@ All three mages share a single mana pool that persists between battles.
 - [x] Wet Healing trait: heals the monster each round by a per-monster amount per wet stack (Bog Shambler 5, Grove Tender 3, Treant 10); does not consume wet stacks
 - [x] Revenge Revive trait (Bone Caller): when a monster dies, revives the strongest dead ally at full HP in its last cell (or a random free cell); monsters with Revenge Revive cannot be revived
 - [x] Crag Arbalester (Mountain): 35 HP, armor 10, Crossbow Bolt 8, role Damage, rating 24; Anchored trait — pushes never move it (no art yet: drawn as a placeholder token)
+- [x] Boss machinery (`BossData`, `BossRules`): phase 2 starts when the boss drops to 50% HP or below (checked after every zap and end turn) and calls `on_phase_change`; bosses can limit their action pool per phase; `on_round_end` (after monsters act) and `on_round_start` (before intents) hooks; bosses can spawn monsters and obstacles mid-battle on free cells with unique ids; a fallen boss routs every other monster
+- [x] Untargetable (`StatusUntargetable`, shown as SUBMERGED / BURROWED): the monster's cells cannot be targeted, pattern hits, splash, bounces and blasts skip it, and it does not block sight; lasts its stacks in rounds
+- [x] Fire Immune trait: fire spells deal no damage and apply no fire, and Detonate blasts pass it by
 
 ### Loot
 - [x] Each killed monster drops one spell from its own pool (2–3 spells); 1% chance of any spell instead, tips included

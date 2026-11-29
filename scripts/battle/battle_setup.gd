@@ -118,17 +118,28 @@ func get_occupant_at(cell: Vector2i, state: BattleState) -> String:
 	return ""
 
 
+# Like get_occupant_at, but submerged / burrowed monsters cannot be hit.
+func get_hittable_occupant_at(cell: Vector2i, state: BattleState) -> String:
+	var occupant := get_occupant_at(cell, state)
+	return "" if BossRules.is_untargetable(state, occupant) else occupant
+
+
 # Mages fire from the left: any blocker in a lower column of the same row hides the cell.
+# A cell holding an untargetable monster cannot be targeted at all.
 func has_line_of_sight(cell: Vector2i, state: BattleState) -> bool:
 	var target_id := get_occupant_at(cell, state)
+	if BossRules.is_untargetable(state, target_id):
+		return false
 	for col in cell.x:
 		var occupant := get_occupant_at(Vector2i(col, cell.y), state)
-		if occupant != "" and occupant != target_id and _blocks_sight(occupant):
+		if occupant != "" and occupant != target_id and _blocks_sight(occupant, state):
 			return false
 	return true
 
 
-func _blocks_sight(occupant_id: String) -> bool:
+func _blocks_sight(occupant_id: String, state: BattleState) -> bool:
+	if BossRules.is_untargetable(state, occupant_id):
+		return false
 	var obstacle := get_obstacle(occupant_id)
 	return obstacle == null or obstacle.is_blocking
 
@@ -242,6 +253,13 @@ func spawn_enemy(enemy: EnemyData, pos: Vector2i) -> void:
 	enemy_positions.append(pos)
 	for cell: Vector2i in EnemyGrid.get_cells_for_enemy(pos, enemy.grid_size):
 		_cell_to_enemy[cell] = enemy.id
+
+
+func spawn_obstacle(obstacle: ObstacleData, pos: Vector2i) -> void:
+	if get_obstacle(obstacle.id) != null:
+		return
+	obstacles.append(obstacle)
+	obstacle_positions.append(pos)
 
 
 func _build_cell_map() -> void:

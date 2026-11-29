@@ -6,6 +6,7 @@ var mage_index: int
 var target_cell: Vector2i
 var target_mage_index: int = -1  # >= 0 when targeting a mage instead of an enemy cell
 var target_wand_index: int = -1  # >= 0 when targeting a mage's wand (only its slot blockers react)
+var rng_seed: int = randi()  # for random parts of a zap (boss phase changes)
 var _refunded := false
 
 
@@ -58,6 +59,9 @@ func apply(state: BattleState, setup: BattleSetup) -> ActionResult:
 			CastEvent.Type.FIZZLE:
 				pass
 	result.cast_events = cast_events
+	var rng := RandomNumberGenerator.new()
+	rng.seed = rng_seed
+	BossRules.update_phases(new_state, setup, rng)
 	for slot: SpellSlotData in wand.slots:
 		(new_state.mages[mage_index] as MageState).slot_charges.erase(slot.id)
 	result.state = new_state
@@ -117,7 +121,7 @@ func _apply_projectile(
 	else:
 		hit_cells = EnemyGrid.get_hit_cells(target_cell, pattern)
 	for cell: Vector2i in hit_cells:
-		var eid: String = setup.get_occupant_at(cell, state)
+		var eid: String = setup.get_hittable_occupant_at(cell, state)
 		if eid.is_empty() or hit_ids.has(eid):
 			continue
 		if state.obstacles.has(eid):
@@ -209,6 +213,8 @@ func _apply_damage_to_enemy(
 	var corruption_bonus := _consume_status_stacks(state, eid) if ev.corrupted else 0
 	var reactive_result := _resolve_reactive(state, eid, ev) if ev.reactive else {"bonus": 0, "effects": ev.on_hit_effects}
 	var total := (ev.total_damage + corruption_bonus + reactive_result.get("bonus", 0) as int) * amp
+	if StatusCleanse.is_fire(ev.spell) and MonsterTraitFireImmunity.is_immune(setup.get_enemy(eid)):
+		total = 0
 	if _deal_spell_damage(state, setup, eid, ev, total) == Hit.LANDED:
 		var effects: Array[Dictionary] = reactive_result.get("effects", ev.on_hit_effects)
 		_apply_on_hit_effects(state, setup, eid, effects, total, push_dir)
@@ -255,7 +261,7 @@ func _apply_splash(
 		return
 	var splashed: Dictionary = {}
 	for cell: Vector2i in EnemyGrid.get_splash_cells(hit_cells, ev.splash):
-		var eid: String = setup.get_occupant_at(cell, state)
+		var eid: String = setup.get_hittable_occupant_at(cell, state)
 		if eid.is_empty() or hit_ids.has(eid) or splashed.has(eid):
 			continue
 		splashed[eid] = true
@@ -286,7 +292,8 @@ func _apply_bounces(
 		bounce_dir: Vector2i = Vector2i.ZERO) -> void:
 	if ev.reactive and ev.spell.spell_id == "lightning":
 		for enemy: EnemyData in setup.enemies:
-			if not state.enemies.has(enemy.id) or hit_ids.has(enemy.id):
+			if not state.enemies.has(enemy.id) or hit_ids.has(enemy.id) \
+					or BossRules.is_untargetable(state, enemy.id):
 				continue
 			var wet := false
 			for s: StatusData in (state.enemies[enemy.id] as EnemyState).combatant.statuses:
@@ -303,7 +310,8 @@ func _apply_bounces(
 	for _bounce in range(ev.bounces):
 		var candidates: Array[String] = []
 		for enemy: EnemyData in setup.enemies:
-			if state.enemies.has(enemy.id) and not hit_ids.has(enemy.id):
+			if state.enemies.has(enemy.id) and not hit_ids.has(enemy.id) \
+					and not BossRules.is_untargetable(state, enemy.id):
 				candidates.append(enemy.id)
 		for obstacle: ObstacleData in setup.obstacles:
 			if state.obstacles.has(obstacle.id) and not hit_ids.has(obstacle.id):
@@ -350,8 +358,10 @@ func _detonate(state: BattleState, setup: BattleSetup, eid: String, mult: int) -
 	var info := _get_occupant_push_info(setup, state, eid)
 	var hit: Dictionary = {}
 	for cell: Vector2i in EnemyGrid.get_surrounding_cells(info["pos"], info["grid_size"]):
-		var occupant := setup.get_occupant_at(cell, state)
+		var occupant := setup.get_hittable_occupant_at(cell, state)
 		if occupant.is_empty() or occupant == eid or hit.has(occupant):
+			continue
+		if MonsterTraitFireImmunity.is_immune(setup.get_enemy(occupant)):
 			continue
 		hit[occupant] = true
 		_deal_collision_damage(state, setup, occupant, damage)
@@ -377,7 +387,8 @@ func _apply_on_hit_effects(
 				else effect.get("stacks", 1)
 		match effect.get("type", ""):
 			"fire":
-				state.add_enemy_status(eid, StatusFire.new(stacks))
+				if not MonsterTraitFireImmunity.is_immune(setup.get_enemy(eid)):
+					state.add_enemy_status(eid, StatusFire.new(stacks))
 			"wet":
 				state.add_enemy_status(eid, StatusWet.new(stacks))
 			"poison":
