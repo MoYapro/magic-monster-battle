@@ -176,11 +176,19 @@ func test_tip_click_charged_tip_with_allowance_targets() -> void:
 	assert_eq(BattleRules.tip_click(s, setup, 0), BattleRules.TipClick.TARGET)
 
 
-func test_tip_click_charged_tip_without_allowance_does_nothing() -> void:
+func test_tip_click_charged_tip_at_allowance_targets() -> void:
 	var setup := _setup_with([] as Array[EnemyData], _tip_spell(2), 5)
 	var s := _state()
 	(s.mages[0] as MageState).slot_charges["tip"] = 2
 	(s.mages[0] as MageState).mana_spent = 5
+	assert_eq(BattleRules.tip_click(s, setup, 0), BattleRules.TipClick.TARGET)
+
+
+func test_tip_click_charged_tip_over_allowance_does_nothing() -> void:
+	var setup := _setup_with([] as Array[EnemyData], _tip_spell(2), 5)
+	var s := _state()
+	(s.mages[0] as MageState).slot_charges["tip"] = 2
+	(s.mages[0] as MageState).mana_spent = 6
 	assert_eq(BattleRules.tip_click(s, setup, 0), BattleRules.TipClick.NONE)
 
 

@@ -64,7 +64,7 @@ static func tip_click(state: BattleState, setup: BattleSetup, mage_index: int) -
 	var ms := state.mages[mage_index] as MageState
 	if ms.slot_charges.get(tip.id, 0) < tip.mana_cost():
 		return TipClick.ADD_MANA
-	if ms.mana_spent < setup.mages[mage_index].mana_allowance:
+	if ms.mana_spent <= setup.mages[mage_index].mana_allowance:
 		return TipClick.TARGET
 	return TipClick.NONE
 
