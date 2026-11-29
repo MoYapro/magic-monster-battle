@@ -16,10 +16,10 @@ func apply(state: BattleState, setup: BattleSetup) -> ActionResult:
 		result.state = new_state
 		return result
 	var slot := setup.wands[mage_index].get_slot(slot_id)
-	if slot == null:
+	var ms := new_state.mages[mage_index] as MageState
+	if slot == null or SlotBlockers.is_blocked(ms.slot_blockers, slot_id):
 		result.state = new_state
 		return result
-	var ms := new_state.mages[mage_index] as MageState
 	var current: int = ms.slot_charges.get(slot_id, 0)
 	if current >= slot.mana_cost():
 		result.state = new_state

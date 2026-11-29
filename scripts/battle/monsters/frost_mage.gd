@@ -10,5 +10,12 @@ func _init() -> void:
 	action_pool = [
 		MonsterActionAttack.new("Ice Bolt", 11, 2),
 		MonsterActionAttack.new("Blizzard", 8, 3),
-		MonsterActionAttack.new("Frost Nova", 15, 0, true),
+		_frost_nova(),
 	]
+
+
+# Freezes a slot of the target mage's wand instead of the mage.
+static func _frost_nova() -> MonsterActionAttack:
+	var nova := MonsterActionAttack.new("Frost Nova", 15)
+	nova.slot_blocker = SlotBlocker.FROZEN
+	return nova

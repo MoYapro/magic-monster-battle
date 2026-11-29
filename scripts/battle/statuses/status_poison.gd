@@ -1,5 +1,7 @@
 class_name StatusPoison extends StatusData
 
+const DISTILL_BOOST_PERCENT := 25  # Distillation raises existing poison by this much, rounded up
+
 
 func _init(p_stacks: int = 1) -> void:
 	stacks = p_stacks
@@ -31,3 +33,14 @@ func on_turn_end(target: StatusTarget, setup: BattleSetup) -> void:
 
 func get_turn_damage() -> int:
 	return 1
+
+
+static func boosted(p_stacks: int, percent: int) -> int:
+	return p_stacks + ceili(p_stacks * percent / 100.0)
+
+
+# Raises the poison already in `statuses` by `percent`, rounded up.
+static func boost_in(statuses: Array, percent: int) -> void:
+	for status: StatusData in statuses:
+		if status is StatusPoison:
+			status.stacks = boosted(status.stacks, percent)

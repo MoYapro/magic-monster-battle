@@ -7,6 +7,8 @@ var attack_mult: float = 1.0
 var stunned_turns: int = 0
 var position: Vector2i = Vector2i(-1, -1)  # (-1,-1) = use BattleSetup default
 var intent: Dictionary = {}
+var phase: int = 1             # boss phase
+var memory: Dictionary = {}     # scratch values for scripted (boss) behaviour
 
 
 func duplicate() -> EnemyState:
@@ -18,4 +20,6 @@ func duplicate() -> EnemyState:
 	s.stunned_turns = stunned_turns
 	s.position = position
 	s.intent = intent.duplicate()
+	s.phase = phase
+	s.memory = memory.duplicate(true)
 	return s

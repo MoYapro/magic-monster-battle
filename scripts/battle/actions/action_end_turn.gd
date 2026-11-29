@@ -10,6 +10,12 @@ func _init(rng_seed: int) -> void:
 func apply(state: BattleState, setup: BattleSetup) -> ActionResult:
 	var result := ActionResult.new()
 	var new_state := state.duplicate()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = _rng_seed
+
+	# Timed slot blockers count down before monsters can add new ones
+	for ms: MageState in new_state.mages:
+		SlotBlockers.tick(ms.slot_blockers)
 
 	# Resolve each monster's queued intent
 	for enemy_id: String in new_state.enemies.keys():
@@ -17,7 +23,7 @@ func apply(state: BattleState, setup: BattleSetup) -> ActionResult:
 		if enemy_state == null or enemy_state.intent.is_empty():
 			continue
 		var enemy := setup.get_enemy(enemy_id)
-		if enemy == null or enemy.action_pool.is_empty():
+		if enemy == null or enemy.action_pool.is_empty() or enemy.is_illusion:
 			continue
 		if enemy_state.combatant.statuses.any(func(s: StatusData) -> bool: return s.blocks_action()):
 			continue
@@ -33,6 +39,8 @@ func apply(state: BattleState, setup: BattleSetup) -> ActionResult:
 		var webbed_slot_id: String = intent.get("webbed_slot_id", "")
 		if not webbed_slot_id.is_empty() and target >= 0 and target < new_state.mages.size():
 			(new_state.mages[target] as MageState).webbed_slots[webbed_slot_id] = true
+
+	BossRules.round_end(new_state, setup, rng)
 
 	# Apply end-of-round traits (regen, armor refresh, etc.)
 	for enemy: EnemyData in setup.enemies:
@@ -65,10 +73,11 @@ func apply(state: BattleState, setup: BattleSetup) -> ActionResult:
 		ms.webbed_slots.clear()
 		ms.mana_spent = 0
 	new_state.mana = setup.max_mana
+	new_state.round += 1
+	BossRules.round_start(new_state, setup, rng)
+	BossRules.update_phases(new_state, setup, rng)
 
 	# Roll next round intents
-	var rng := RandomNumberGenerator.new()
-	rng.seed = _rng_seed
 	setup.roll_intents(new_state, rng)
 
 	result.state = new_state

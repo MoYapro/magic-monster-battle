@@ -19,6 +19,8 @@ class_name BiomesData
 #
 # The Source — unlocked after all three layer 3 bosses
 
+const BOSS_BATTLE := 10  # the 10th battle of a starter biome is its boss; winning it beats the biome
+
 static var _all: Array[BiomeData] = []
 
 
@@ -36,11 +38,21 @@ static func unlocked(battle_counts: Dictionary) -> Array[BiomeData]:
 	return all().filter(func(b: BiomeData) -> bool:
 		if b.layer == 1:
 			return true
-		var beaten := func(n: String) -> bool: return battle_counts.get(n, 0) >= 10
+		var beaten := func(n: String) -> bool: return is_beaten(n, battle_counts)
 		if b.name == "The Source":
 			return b.unlocked_by.all(beaten)
 		return b.unlocked_by.any(beaten)
 	)
+
+
+# Beaten = BOSS_BATTLE wins; for starter biomes the last of them is the boss battle.
+static func is_beaten(biome_name: String, battle_counts: Dictionary) -> bool:
+	return battle_counts.get(biome_name, 0) >= BOSS_BATTLE
+
+
+static func is_boss_battle(biome: BiomeData, battle_counts: Dictionary) -> bool:
+	return biome != null and biome.layer == 1 and biome.boss != null \
+			and battle_counts.get(biome.name, 0) == BOSS_BATTLE - 1
 
 
 static func get_by_name(biome_name: String) -> BiomeData:
@@ -96,7 +108,7 @@ static func _build() -> Array[BiomeData]:
 	tundra.monster_pool          = [Skeleton, FrostMage, Troll]
 	forest.monster_pool          = [Goblin, Treant, ShadowPanther]
 	swamp.monster_pool           = [BogShambler, Witch, Troll]
-	mountain.monster_pool        = [ShieldOgre, StoneGiant, WarDrummer]
+	mountain.monster_pool        = [ShieldOgre, StoneGiant, WarDrummer, CragArbalester]
 
 	pyramids.monster_pool        = [Skeleton, Scorpion, CursedKnight, BoneCaller]
 	coast.monster_pool           = [Goblin, Witch, ShadowPanther, WraithBlade]
@@ -116,6 +128,13 @@ static func _build() -> Array[BiomeData]:
 									WarDrummer, Treant, WraithBlade, ShadowPanther, GroveTender,
 									StoneGiant, FrostMage, Banshee, Witch, BogShambler, CaveSpider,
 									CursedKnight, BoneCaller, FallenPaladin]
+
+	# --- Bosses ---
+	desert.boss = MirageSultan
+	tundra.boss = PaleThane
+	forest.boss = ThornStag
+	swamp.boss = PlagueToad
+	mountain.boss = TollKing
 
 	# --- Obstacle pools ---
 	desert.obstacle_pool         = [Stone, Boulder, Barrel, Cactus, SandDune, Obelisk, FossilizedBone]

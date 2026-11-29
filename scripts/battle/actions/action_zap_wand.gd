@@ -1,21 +1,31 @@
 class_name ActionZapWand extends BattleAction
 
+enum Hit { KILLED, BLOCKED, LANDED }  # BLOCKED: a shield soaked the whole hit, so no on-hit effects
+
 var mage_index: int
 var target_cell: Vector2i
 var target_mage_index: int = -1  # >= 0 when targeting a mage instead of an enemy cell
+var target_wand_index: int = -1  # >= 0 when targeting a mage's wand (only its slot blockers react)
+var rng_seed: int = randi()  # for random parts of a zap (blind aim, boss phase changes)
+var _aim_cell: Vector2i  # target_cell, unless a blind caster's shot drifted
 var _refunded := false
 
 
-func _init(p_mage_index: int, p_target_cell: Vector2i, p_target_mage: int = -1) -> void:
+func _init(p_mage_index: int, p_target_cell: Vector2i, p_target_mage: int = -1, p_target_wand: int = -1) -> void:
 	mage_index = p_mage_index
 	target_cell = p_target_cell
 	target_mage_index = p_target_mage
+	target_wand_index = p_target_wand
+
+
+func _targets_grid() -> bool:
+	return target_mage_index < 0 and target_wand_index < 0
 
 
 func apply(state: BattleState, setup: BattleSetup) -> ActionResult:
 	var result := ActionResult.new()
 	var new_state := state.duplicate()
-	if target_mage_index < 0 and not setup.has_line_of_sight(target_cell, state):
+	if _targets_grid() and not setup.has_line_of_sight(target_cell, state):
 		result.state = new_state
 		return result
 	var ms := new_state.mages[mage_index] as MageState
@@ -28,6 +38,9 @@ func apply(state: BattleState, setup: BattleSetup) -> ActionResult:
 	if ms.mana_spent > setup.mages[mage_index].mana_allowance:
 		result.state = new_state
 		return result
+	var rng := RandomNumberGenerator.new()
+	rng.seed = rng_seed
+	_aim_cell = blind_drift(target_cell, rng) if _is_blind(ms) and _targets_grid() else target_cell
 	var wand := setup.wands[mage_index]
 	var pattern := _get_hit_pattern(wand, new_state)
 	var zap_mana_cost := _sum_slot_charges(wand, new_state)
@@ -37,7 +50,9 @@ func apply(state: BattleState, setup: BattleSetup) -> ActionResult:
 	for ev: CastEvent in cast_events:
 		match ev.type:
 			CastEvent.Type.PROJECTILE:
-				if target_mage_index >= 0:
+				if target_wand_index >= 0:
+					_apply_projectile_to_wand(new_state, setup, ev, target_wand_index)
+				elif target_mage_index >= 0:
 					_apply_projectile_to_mage(new_state, ev, target_mage_index, pattern)
 				else:
 					var push_dir := pattern[1] if pattern.size() > 1 else Vector2i(1, 0)
@@ -48,10 +63,21 @@ func apply(state: BattleState, setup: BattleSetup) -> ActionResult:
 			CastEvent.Type.FIZZLE:
 				pass
 	result.cast_events = cast_events
+	BossRules.update_phases(new_state, setup, rng)
 	for slot: SpellSlotData in wand.slots:
 		(new_state.mages[mage_index] as MageState).slot_charges.erase(slot.id)
 	result.state = new_state
 	return result
+
+
+static func _is_blind(ms: MageState) -> bool:
+	return ms.combatant.statuses.any(func(s: StatusData) -> bool: return s is StatusBlind)
+
+
+# A blinded mage's shot lands on a random in-bounds cell around the clicked one.
+static func blind_drift(cell: Vector2i, rng: RandomNumberGenerator) -> Vector2i:
+	var around := EnemyGrid.get_surrounding_cells(cell, Vector2i.ONE)
+	return cell if around.is_empty() else around[rng.randi_range(0, around.size() - 1)]
 
 
 func _get_hit_pattern(wand: WandData, state: BattleState) -> Array[Vector2i]:
@@ -71,7 +97,9 @@ func _get_charged_body_ids(wand: WandData, state: BattleState) -> Dictionary:
 	for slot: SpellSlotData in wand.slots:
 		if slot.is_tip or slot.spell == null:
 			continue
-		if ms.webbed_slots.has(slot.id) or ms.slot_charges.get(slot.id, 0) < slot.spell.mana_cost:
+		if ms.webbed_slots.has(slot.id) or SlotBlockers.is_blocked(ms.slot_blockers, slot.id):
+			continue
+		if ms.slot_charges.get(slot.id, 0) < slot.spell.mana_cost:
 			continue
 		ids[slot.id] = true
 	return ids
@@ -101,11 +129,11 @@ func _apply_projectile(
 	var hit_ids: Dictionary = {}
 	var hit_cells: Array[Vector2i] = []
 	if ev.corrupted and pattern.size() > 1:
-		hit_cells.append(target_cell)
+		hit_cells.append(_aim_cell)
 	else:
-		hit_cells = EnemyGrid.get_hit_cells(target_cell, pattern)
+		hit_cells = EnemyGrid.get_hit_cells(_aim_cell, pattern)
 	for cell: Vector2i in hit_cells:
-		var eid: String = setup.get_occupant_at(cell, state)
+		var eid: String = setup.get_hittable_occupant_at(cell, state)
 		if eid.is_empty() or hit_ids.has(eid):
 			continue
 		if state.obstacles.has(eid):
@@ -197,23 +225,35 @@ func _apply_damage_to_enemy(
 	var corruption_bonus := _consume_status_stacks(state, eid) if ev.corrupted else 0
 	var reactive_result := _resolve_reactive(state, eid, ev) if ev.reactive else {"bonus": 0, "effects": ev.on_hit_effects}
 	var total := (ev.total_damage + corruption_bonus + reactive_result.get("bonus", 0) as int) * amp
-	if _deal_spell_damage(state, setup, eid, ev, total):
+	if StatusCleanse.is_fire(ev.spell) and MonsterTraitFireImmunity.is_immune(setup.get_enemy(eid)):
+		total = 0
+	if _deal_spell_damage(state, setup, eid, ev, total) == Hit.LANDED:
 		var effects: Array[Dictionary] = reactive_result.get("effects", ev.on_hit_effects)
 		_apply_on_hit_effects(state, setup, eid, effects, total, push_dir)
 
 
-# Armor, shield, HP and kill handling; returns true when the enemy survives.
+# Armor, shield, HP and kill handling.
 func _deal_spell_damage(
-		state: BattleState, setup: BattleSetup, eid: String, ev: CastEvent, damage: int) -> bool:
+		state: BattleState, setup: BattleSetup, eid: String, ev: CastEvent, damage: int) -> Hit:
 	var es := state.enemies[eid] as EnemyState
+	if _dispel_illusion(state, setup, eid, damage):
+		return Hit.KILLED
 	var remaining := _absorb_armor(es, damage, 2 if ev.sunder else 1)
-	remaining = es.combatant.absorb_shield(remaining)
-	es.combatant.hp -= remaining
+	var landed := es.combatant.take_hit(remaining)
 	if es.combatant.hp > 0:
-		return true
+		return Hit.LANDED if landed else Hit.BLOCKED
 	state.kill_enemy(eid, setup)
 	_apply_on_kill_effects(state, setup, ev)
-	return false
+	return Hit.KILLED
+
+
+# Illusions vanish at the first point of damage.
+func _dispel_illusion(state: BattleState, setup: BattleSetup, eid: String, damage: int) -> bool:
+	var enemy := setup.get_enemy(eid)
+	if enemy == null or not enemy.is_illusion or damage <= 0:
+		return false
+	state.kill_enemy(eid, setup)
+	return true
 
 
 # ×2 per distinct amplified status the target currently carries.
@@ -244,7 +284,7 @@ func _apply_splash(
 		return
 	var splashed: Dictionary = {}
 	for cell: Vector2i in EnemyGrid.get_splash_cells(hit_cells, ev.splash):
-		var eid: String = setup.get_occupant_at(cell, state)
+		var eid: String = setup.get_hittable_occupant_at(cell, state)
 		if eid.is_empty() or hit_ids.has(eid) or splashed.has(eid):
 			continue
 		splashed[eid] = true
@@ -275,7 +315,8 @@ func _apply_bounces(
 		bounce_dir: Vector2i = Vector2i.ZERO) -> void:
 	if ev.reactive and ev.spell.spell_id == "lightning":
 		for enemy: EnemyData in setup.enemies:
-			if not state.enemies.has(enemy.id) or hit_ids.has(enemy.id):
+			if not state.enemies.has(enemy.id) or hit_ids.has(enemy.id) \
+					or BossRules.is_untargetable(state, enemy.id):
 				continue
 			var wet := false
 			for s: StatusData in (state.enemies[enemy.id] as EnemyState).combatant.statuses:
@@ -288,11 +329,12 @@ func _apply_bounces(
 			if not _try_consume_block(state, enemy.id):
 				_apply_damage_to_enemy(state, setup, enemy.id, ev, push_dir)
 		return
-	var last_pos := target_cell
+	var last_pos := _aim_cell
 	for _bounce in range(ev.bounces):
 		var candidates: Array[String] = []
 		for enemy: EnemyData in setup.enemies:
-			if state.enemies.has(enemy.id) and not hit_ids.has(enemy.id):
+			if state.enemies.has(enemy.id) and not hit_ids.has(enemy.id) \
+					and not BossRules.is_untargetable(state, enemy.id):
 				candidates.append(enemy.id)
 		for obstacle: ObstacleData in setup.obstacles:
 			if state.obstacles.has(obstacle.id) and not hit_ids.has(obstacle.id):
@@ -339,8 +381,10 @@ func _detonate(state: BattleState, setup: BattleSetup, eid: String, mult: int) -
 	var info := _get_occupant_push_info(setup, state, eid)
 	var hit: Dictionary = {}
 	for cell: Vector2i in EnemyGrid.get_surrounding_cells(info["pos"], info["grid_size"]):
-		var occupant := setup.get_occupant_at(cell, state)
+		var occupant := setup.get_hittable_occupant_at(cell, state)
 		if occupant.is_empty() or occupant == eid or hit.has(occupant):
+			continue
+		if MonsterTraitFireImmunity.is_immune(setup.get_enemy(occupant)):
 			continue
 		hit[occupant] = true
 		_deal_collision_damage(state, setup, occupant, damage)
@@ -366,7 +410,8 @@ func _apply_on_hit_effects(
 				else effect.get("stacks", 1)
 		match effect.get("type", ""):
 			"fire":
-				state.add_enemy_status(eid, StatusFire.new(stacks))
+				if not MonsterTraitFireImmunity.is_immune(setup.get_enemy(eid)):
+					state.add_enemy_status(eid, StatusFire.new(stacks))
 			"wet":
 				state.add_enemy_status(eid, StatusWet.new(stacks))
 			"poison":
@@ -392,6 +437,10 @@ func _apply_on_hit_effects(
 				(state.enemies[eid] as EnemyState).combatant.shield += effect.get("amount", 10)
 			"detonate":
 				_detonate(state, setup, eid, effect.get("mult", 1))
+			"boost_poison":
+				StatusPoison.boost_in((state.enemies[eid] as EnemyState).combatant.statuses, effect.get("percent", 0))
+			"cleanse":
+				StatusCleanse.cleanse((state.enemies[eid] as EnemyState).combatant.statuses, effect.get("amount", 0))
 			"cleanse_poison":
 				var es := state.enemies.get(eid) as EnemyState
 				if es != null:
@@ -411,13 +460,22 @@ func _apply_projectile_to_mage(
 		var ms := state.mages[idx] as MageState
 		if not ms.combatant.is_alive():
 			continue
-		var remaining := ev.total_damage
-		if remaining > 0:
-			remaining = ms.combatant.absorb_shield(remaining)
-		if remaining > 0:
-			ms.combatant.hp = max(0, ms.combatant.hp - remaining)
-		if ms.combatant.hp > 0:
+		var landed := ms.combatant.take_hit(ev.total_damage)
+		if landed and ms.combatant.hp > 0:
 			_apply_on_hit_effects_to_mage(state, idx, ev.on_hit_effects, ev.total_damage)
+
+
+# A hit on a wand harms nobody: fire thaws frozen slots, any hit tears out a bramble,
+# and Cleanse strips tainted stacks.
+func _apply_projectile_to_wand(state: BattleState, setup: BattleSetup, ev: CastEvent, wand_idx: int) -> void:
+	if wand_idx >= state.mages.size() or wand_idx >= setup.wands.size():
+		return
+	var blockers := (state.mages[wand_idx] as MageState).slot_blockers
+	var order := SlotBlockers.slot_order(setup.wands[wand_idx])
+	SlotBlockers.on_wand_hit(blockers, order, StatusCleanse.is_fire(ev.spell))
+	for effect: Dictionary in ev.on_hit_effects:
+		if effect.get("type", "") == "cleanse":
+			SlotBlockers.reduce_kind(blockers, order, SlotBlocker.TAINTED, effect.get("amount", 0))
 
 
 func _apply_on_hit_effects_to_mage(
@@ -441,6 +499,10 @@ func _apply_on_hit_effects_to_mage(
 				(state.mages[target_idx] as MageState).combatant.shield += effect.get("amount", 10)
 			"blind":
 				pass
+			"boost_poison":
+				StatusPoison.boost_in((state.mages[target_idx] as MageState).combatant.statuses, effect.get("percent", 0))
+			"cleanse":
+				StatusCleanse.cleanse((state.mages[target_idx] as MageState).combatant.statuses, effect.get("amount", 0))
 			"cleanse_poison":
 				var ms := state.mages[target_idx] as MageState
 				ms.combatant.statuses.assign(ms.combatant.statuses.filter(
@@ -462,7 +524,7 @@ func _push_occupant(
 		distance: int, collision_damage: int,
 		push_dir: Vector2i = Vector2i(1, 0)) -> void:
 	var info := _get_occupant_push_info(setup, state, id)
-	if info.is_empty():
+	if info.is_empty() or MonsterTraitAnchored.is_anchored(setup.get_enemy(id)):
 		return
 	var pos: Vector2i = info["pos"]
 	var grid_size: Vector2i = info["grid_size"]
@@ -490,6 +552,8 @@ func _push_occupant(
 
 func _deal_collision_damage(state: BattleState, setup: BattleSetup, target_id: String, damage: int) -> void:
 	if state.enemies.has(target_id):
+		if _dispel_illusion(state, setup, target_id, damage):
+			return
 		var es := state.enemies[target_id] as EnemyState
 		var remaining := es.combatant.absorb_shield(damage)
 		es.combatant.hp -= remaining

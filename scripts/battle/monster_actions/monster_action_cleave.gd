@@ -16,6 +16,5 @@ func execute(state: BattleState, _setup: BattleSetup,
 	var mult: float = es.attack_mult if es != null else 1.0
 	var actual_damage := int(damage * mult)
 	for ms: MageState in new_state.mages:
-		var remaining := ms.combatant.absorb_shield(actual_damage)
-		ms.combatant.hp = max(0, ms.combatant.hp - remaining)
+		ms.combatant.take_hit(actual_damage)
 	return new_state

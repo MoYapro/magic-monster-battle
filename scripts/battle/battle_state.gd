@@ -6,6 +6,7 @@ var obstacles: Dictionary = {}  # obstacle_id -> ObstacleState
 var cells: Dictionary = {}      # Vector2i   -> CellState
 var dead_enemies: Dictionary = {}  # enemy_id -> EnemyState snapshot at death
 var mana: int = 0
+var round: int = 1  # counts end turns, starting at 1
 
 
 func duplicate() -> BattleState:
@@ -21,6 +22,7 @@ func duplicate() -> BattleState:
 	for eid: String in dead_enemies:
 		s.dead_enemies[eid] = (dead_enemies[eid] as EnemyState).duplicate()
 	s.mana = mana
+	s.round = round
 	return s
 
 
@@ -39,6 +41,16 @@ func kill_enemy(enemy_id: String, setup: BattleSetup = null) -> void:
 				func(s: StatusData) -> bool: return s.source_enemy_id != enemy_id))
 	if setup != null:
 		_notify_monster_died(setup, enemy_id)
+		_rout_if_boss(setup, enemy_id)
+
+
+# A fallen boss takes its whole host with it.
+func _rout_if_boss(setup: BattleSetup, enemy_id: String) -> void:
+	var enemy := setup.get_enemy(enemy_id)
+	if enemy == null or not enemy.is_boss:
+		return
+	for eid: String in enemies.keys():
+		kill_enemy(eid)
 
 
 # Every obstacle removal goes through here so on_destroyed always fires.

@@ -103,7 +103,7 @@ func _draw_card(i: int) -> void:
 	draw_line(Vector2(cx - 90, r.position.y + 286), Vector2(cx + 90, r.position.y + 286), Palette.COLOR_BORDER, 1.0)
 	EmberDraw.text_centered(self, cx, r.position.y + 316, "“%s”" % biome.tagline, 15, Palette.COLOR_TEXT_DIM)
 	var level: int = GameState.battle_count_by_biome.get(biome.name, 0) + 1
-	EmberDraw.text_centered(self, cx, r.position.y + 352, "Approach %d of %d" % [level, BattleComposer.MAX_LEVEL], 14, Palette.COLOR_ACCENT)
+	EmberDraw.text_centered(self, cx, r.position.y + 352, RunProgress.approach_text(biome, GameState.battle_count_by_biome), 14, Palette.COLOR_ACCENT)
 	var total := BattleComposer.MAX_LEVEL
 	EmberDraw.mana_pips(self, Vector2(cx - (total - 1) * 9.0, r.position.y + 378), level - 1, total, 5.0, 18.0)
 

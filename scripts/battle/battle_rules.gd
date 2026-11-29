@@ -6,6 +6,13 @@ enum Outcome { ONGOING, WON, LOST }
 enum TipClick { NONE, TARGET, ADD_MANA }
 
 
+# "Desert" or, for a boss battle, "Desert · The Mirage Sultan".
+static func battle_title(biome: BiomeData, enemies: Array, boss_battle: bool) -> String:
+	if not boss_battle or enemies.is_empty():
+		return biome.name
+	return "%s · %s" % [biome.name, (enemies[0] as EnemyData).display_name]
+
+
 static func is_mage_dead(state: BattleState, mage_index: int) -> bool:
 	return (state.mages[mage_index] as MageState).combatant.hp <= 0
 

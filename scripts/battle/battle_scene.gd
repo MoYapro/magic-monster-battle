@@ -285,9 +285,11 @@ func _build_setup() -> void:
 	if biome == null:
 		biome = BiomesData.all()[0]
 	enemy_grid.set_ground_tiles(GroundTiles.base_for_biome(biome.name))
-	enemy_grid.set_title(biome.name)
 	var biome_level: int = _debug_bar.get_level()
-	var composition := BattleComposer.compose(biome, biome_level, rng)
+	var boss_battle := RunProgress.is_boss_battle(GameState)
+	var composition := BattleComposer.compose_boss(biome, rng) if boss_battle \
+			else BattleComposer.compose(biome, biome_level, rng)
+	enemy_grid.set_title(BattleRules.battle_title(biome, composition["enemies"], boss_battle))
 	_battle_enemies = composition["enemies"]
 	_battle_positions = composition["positions"]
 	_battle_obstacles = composition["obstacles"]
@@ -347,6 +349,7 @@ func _refresh_wand_charges(state: BattleState) -> void:
 			if ms.webbed_slots.has(slot.id):
 				webbed[slot.id] = true
 		_wand_displays[i].set_webbed(webbed)
+		_wand_displays[i].set_blockers(ms.slot_blockers)
 		_mage_displays[i].set_mana(ms.mana_spent, _setup.mages[i].mana_allowance)
 
 
@@ -426,6 +429,7 @@ func _refresh_enemy_grid(state: BattleState) -> void:
 
 func _on_body_slot_clicked(wand: WandDisplay, slot_id: String) -> void:
 	if _targeting_wand != null:
+		_fire_at_wand(_wand_displays.find(wand))
 		_cancel_targeting()
 		return
 	var mage_index := _wand_displays.find(wand)
@@ -445,6 +449,10 @@ func _on_body_slot_right_clicked(wand: WandDisplay, slot_id: String) -> void:
 
 func _on_tip_pressed(wand: WandDisplay) -> void:
 	if _targeting_wand == wand:
+		_cancel_targeting()
+		return
+	if _targeting_wand != null:
+		_fire_at_wand(_wand_displays.find(wand))
 		_cancel_targeting()
 		return
 	var mage_index := _wand_displays.find(wand)
@@ -706,8 +714,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	for wand in _wand_displays:
 		if Rect2(Vector2.ZERO, wand.get_display_size()).has_point(wand.to_local(mouse)):
-			_cancel_targeting()
 			get_viewport().set_input_as_handled()
+			_fire_at_wand(_wand_displays.find(wand))
+			_cancel_targeting()
 			return
 
 	_cancel_targeting()
@@ -724,6 +733,14 @@ func _fire_at_cell(cell: Vector2i) -> void:
 func _fire_at_mage(target_mage_index: int) -> void:
 	var mage_index := _wand_displays.find(_targeting_wand)
 	var result := _history.push(ActionZapWand.new(mage_index, Vector2i(-1, -1), target_mage_index))
+	if not result.cast_events.is_empty():
+		_floating_damage.spawn_events(result.cast_events, get_global_mouse_position())
+	_apply_state(result.state)
+
+
+func _fire_at_wand(target_wand_index: int) -> void:
+	var mage_index := _wand_displays.find(_targeting_wand)
+	var result := _history.push(ActionZapWand.new(mage_index, Vector2i(-1, -1), -1, target_wand_index))
 	if not result.cast_events.is_empty():
 		_floating_damage.spawn_events(result.cast_events, get_global_mouse_position())
 	_apply_state(result.state)

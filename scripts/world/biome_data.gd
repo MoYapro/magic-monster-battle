@@ -9,6 +9,7 @@ var layer: int                    # 1 = starter, 2 = mid, 3 = endgame, 4 = The S
 var unlocked_by: Array[String]    # biome names whose boss unlocks this one (empty = always available)
 var monster_pool: Array = []      # Array of EnemyData subclass scripts; call .new() to spawn
 var obstacle_pool: Array = []     # Array of ObstacleData subclass scripts; call .new() to spawn
+var boss: Variant = null          # BossData subclass script fought in the biome's boss battle
 
 
 func _init(p_name: String, p_tagline: String, p_color: Color, p_grid_pos: Vector2i, p_layer: int, p_unlocked_by: Array[String]) -> void:

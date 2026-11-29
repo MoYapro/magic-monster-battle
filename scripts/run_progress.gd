@@ -13,6 +13,17 @@ static func record_win(run: Object, mages: Array[MageData], wands: Array[WandDat
 	run.wands = wands
 
 
+static func is_boss_battle(run: Object) -> bool:
+	return BiomesData.is_boss_battle(run.current_biome, run.battle_count_by_biome)
+
+
+static func approach_text(biome: BiomeData, counts: Dictionary) -> String:
+	if BiomesData.is_boss_battle(biome, counts):
+		return "Boss · %s" % (biome.boss.new() as EnemyData).display_name
+	var level: int = counts.get(biome.name, 0) + 1
+	return "Approach %d of %d" % [level, BattleComposer.MAX_LEVEL]
+
+
 static func loot_biome(biome: BiomeData) -> BiomeData:
 	return biome if biome != null else BiomesData.all()[0]
 

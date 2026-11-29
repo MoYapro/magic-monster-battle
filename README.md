@@ -237,7 +237,7 @@ All three mages share a single mana pool that persists between battles.
 - [ ] Focus element slot per mage
 
 ### Path Selection
-- [ ] Boss fight trigger after ~10 battles per biome (currently 10 wins count as a boss defeat)
+- [ ] Boss fights for layer 2–4 biomes (they still count 10 wins as beaten)
 - [ ] Biome-specific loot tables (loot currently comes only from per-monster drop pools)
 - [ ] Stray monsters from nearby biomes (`stray_pool` / `stray_weight` exist but are unused)
 - [ ] Assign a biome to the first battle (currently falls back to Desert and the win is not counted)
@@ -258,6 +258,7 @@ All three mages share a single mana pool that persists between battles.
 - [x] Mana slot mechanics — place mana from pool onto slots; slots charge when cost met; discharge returns mana to pool
 - [x] Enemy status effects: poison (1 dmg/turn), fire (stacks dmg, halves each turn), wet (decay, interacts with fire); fire + wet cancel each other
 - [x] Enemy armor (absorbs damage before HP) and block (prevents hit, consumes one charge per hit)
+- [x] Shield full block: a hit the shield soaks completely lands none of its on-hit effects (statuses, venom/fire traits, pushes, slot blockers) — for monster attacks on mages and spells on any target; partial absorption still applies them; armor soaking a hit is not a shield block
 - [x] Mage status system — statuses are typed objects with stacks; cross-type interactions handled at add time
   - [x] Fire: damages mage each turn by stack count, stacks halve after each tick, cancelled by wet
   - [x] Wet: decays by 1/turn, no damage, cancels incoming fire; capped at 10 stacks on every target
@@ -266,6 +267,9 @@ All three mages share a single mana pool that persists between battles.
   - [x] Frozen: blocks the mage's zap action; melts completely when hit by fire
   - [x] Vine Snare: penalises the mage on zap (HP cost + heals the snarer); self-removes after zap or at turn end
   - [x] Leech: heals the source enemy by 1 per mana the mage spends; self-removes at turn end
+- [x] Slot blockers (`SlotBlocker` / `SlotBlockers`): a wand slot can carry one blocker (kind + stacks); a blocked slot cannot be charged (its charges are lost when it gets blocked) and acts like an uncharged slot when the wand zaps — its spell is skipped and its chain ends there. **Frozen** thaws after 2 rounds or when a fire spell hits the wand; **Bramble** loses one stack per spell hit on the wand; **Tainted** loses stacks only to Cleanse (N stacks, taken slot by slot) and frees at 0. Blocked sockets are dimmed and ringed in the blocker's colour with its icon and stacks/rounds left
+- [x] Wands are targets: clicking a wand while aiming zaps it; the hit harms nobody and only its slot blockers react
+- [x] Frost Mage's Frost Nova freezes a slot of the target mage's wand instead of the mage (the slot is picked when the intent is rolled); only bosses freeze mages
 - [x] Line-of-sight blocking — enemies and blocking obstacles (`is_blocking`) prevent targeting cells behind them; only the clicked cell is checked
 
 ### Wand System
@@ -290,6 +294,8 @@ All three mages share a single mana pool that persists between battles.
 - [x] Detonate (projectile, 0 dmg): consumes the target's fire stacks and deals that much damage to every occupant in the surrounding cells; stacked Detonates multiply the burst by count²; resolves in cast order, so it can explode fire applied earlier in the same zap (Scorpion drop)
 - [x] Status amplifiers (modifiers): Scorch Mark / Conductor / Toxin Edge — the next spell deals double damage (before armor/shield) to a burning / wet / poisoned enemy; the status is checked as each event hits, so a spell doesn't amplify itself but a later spell in the same zap does; different amps stack (×2 each), duplicates don't (Goblin / Bog Shambler / Shadow Panther drops)
 - [x] Splash (modifier): the next spell also hits the cells orthogonally next to its hit cells for half damage (rounded down); two or more Splashes widen it to all 8 surrounding cells; splash goes through block/armor/shield and can kill or destroy obstacles, but applies no on-hit effects or bounces (War Drummer drop)
+- [x] Distillation (modifier): turns the next spell's damage into extra stacks; on hit it first raises the poison already on the target by 25% (rounded up), before that hit's new stacks land
+- [x] Cleanse (modifier): the next spell first strips N stacks of every status from its target (statuses without stacks are removed), N = that spell's mana (× merged count); a fire spell cleanses 2 × mana + 3 and its own fire is consumed, but its damage still lands (cleansing your own mage with Ember hurts); works on monsters and mages; `MonsterActionCleanse` strips a fixed amount (default 3) from an ally (Treant drop)
 
 ### Monsters
 - [x] Cleave: damages all mages equally; respects attack multiplier
@@ -298,6 +304,17 @@ All three mages share a single mana pool that persists between battles.
 - [x] War Drummer (boss): forces Raise Fallen when no skeletons are alive or dead; otherwise selects randomly from action pool
 - [x] Wet Healing trait: heals the monster each round by a per-monster amount per wet stack (Bog Shambler 5, Grove Tender 3, Treant 10); does not consume wet stacks
 - [x] Revenge Revive trait (Bone Caller): when a monster dies, revives the strongest dead ally at full HP in its last cell (or a random free cell); monsters with Revenge Revive cannot be revived
+- [x] Crag Arbalester (Mountain): 35 HP, armor 10, Crossbow Bolt 8, role Damage, rating 24; Anchored trait — pushes never move it (no art yet: drawn as a placeholder token)
+- [x] Boss machinery (`BossData`, `BossRules`): phase 2 starts when the boss drops to 50% HP or below (checked after every zap and end turn) and calls `on_phase_change`; bosses can limit their action pool per phase; `on_round_end` (after monsters act) and `on_round_start` (before intents) hooks; bosses can spawn monsters and obstacles mid-battle on free cells with unique ids; a fallen boss routs every other monster
+- [x] Untargetable (`StatusUntargetable`, shown as SUBMERGED / BURROWED): the monster's cells cannot be targeted, pattern hits, splash, bounces and blasts skip it, and it does not block sight; lasts its stacks in rounds
+- [x] Fire Immune trait: fire spells deal no damage and apply no fire, and Detonate blasts pass it by
+- [x] Desert boss **The Mirage Sultan** (2×2, 700 HP, Fire Immune, Venom 4; Royal Sting 14, Pincer Sweep 8 to all, phase 2 Burrowing Sting 22). Starts with 2 Mirage Doubles and 2 Scorpions. Phase 1 *Shimmer*: 2–3 new doubles appear near him every 2 rounds (at most 3 alive). Doubles share his name, colour, size, traits, HP, statuses and phase-1 intents (re-synced each round) but are illusions: any damage dispels them, fire passes through them, their attacks do nothing, they drop nothing. Phase 2 *Sandstorm & Burrow*: the doubles fade, he is BURROWED (untargetable) every other round and one mage is Blinded each round — a blinded mage's grid shot lands on a random cell around the clicked one
+- [x] Tundra boss **The Pale Thane** (2×2, 800 HP, armor 20; Rime Lance 12, phase 2 Glacial Gaze 6 + freeze). Starts with 3 Skeletons; dead Skeletons rise again at full HP every round. Phase 1 *Rime Fortress*: two Ice Walls in front of him (cols 1–2, his rows) hide him and regrow every 2 rounds if destroyed. Phase 2 *Glacial Heart*: the walls shatter and stop regrowing; Glacial Gaze freezes its target for the mage's next turn unless another mage is still frozen; the same mage frozen two rounds in a row is encased for two turns; fire on the mage cancels the freeze and a full shield blocks it
+- [x] Ice Walls (everywhere, not just the boss fight): a fire spell melts one outright and leaves puddles on its cells
+- [x] Forest boss **The Thorn Stag** (1×2, 750 HP; Antler Charge 16, Trample 7 to all). Starts behind a Tree with 2 Shadow Panthers. Phase 1 *Growing Thicket*: a Thornbush sprouts on a free cell every round and grows into a blocking Tree after 2 rounds (when there is room above or below it); a freezing spell (Frost, Ice Cube) stops a sprout from growing for 2 rounds (not shown on the token yet); at the start of each round, if any of his cells is in sight he steps to the nearest spot fully out of sight (stays put if there is none). Phase 2 *Crown of Thorns*: every round a bramble grows into a slot of a random mage's wand
+- [x] Swamp boss **The Plague Toad** (2×2, 800 HP, Venom 3; Tongue Lash 14, Bog Spit 10 + Wet 3). Starts with 2 Mudpits, 2 Tadpoles and a Bog Shambler. Tadpoles (1×1, 15 HP, Nibble 3, no drops) grow into Bog Shamblers after 2 rounds. Phase 1 *Spawning*: lays a tadpole on a free puddle every round (any free cell if there is no puddle; at most 4 alive), is SUBMERGED (untargetable) every other round while a Mudpit exists — destroying the last Mudpit surfaces it at once — and at round end swallows the weakest ally under 50% HP, healing by that ally's max HP. Phase 2 *Tainted Tongue*: every round taints a slot of a random mage's wand (Tainted 2) — only Cleanse frees it
+- [x] Mountain boss **The Toll-King** (2×2, 900 HP, armor 30, Anchored; Warhammer 18, Ground Slam 9 to all). Starts with two Crag Arbalesters behind boulders and a War Drummer. Phase 1 *The Climb*: every 2 rounds two rocks fall into one of the three front columns and stay as blocking Stones. Phase 2 *The Toll*: at the turn of each round the mage who spent the most mana that round loses that much HP, ignoring shields (ties: every tied mage pays)
+- [x] Boss layouts: bosses can place fixed obstacles and fixed mobs (e.g. Arbalesters behind boulders) before the random biome obstacles and mobs
 
 ### Loot
 - [x] Each killed monster drops one spell from its own pool (2–3 spells); 1% chance of any spell instead, tips included
@@ -311,6 +328,7 @@ All three mages share a single mana pool that persists between battles.
 - [x] 18 biomes in 4 layers (5 starters → 9 mid → 3 endgame → The Source), each with its own monster and obstacle pool
 - [x] Biome unlock chain: layer 2/3 biomes unlock when any parent biome is beaten; The Source requires all three layer-3 biomes
 - [x] Per-biome difficulty scaling: biome level = wins in that biome + 1 (max 10), scaling difficulty budget and elite chance
+- [x] Boss battles: the 10th battle of a starter biome (after 9 wins) is its boss (`BiomeData.boss`, `BattleComposer.compose_boss`); winning it is the 10th win, which beats the biome and unlocks its children. The path card reads "Boss · <name>" and the battle banner "<Biome> · <Boss>"; bosses are in the debug monster list
 - [x] Battles composed from the selected biome's monster and obstacle pools
 - [x] Codex biomes tab listing every biome and its monsters
 
