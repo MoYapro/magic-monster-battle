@@ -16,6 +16,7 @@ var _ground: Dictionary = {}  # Vector2i -> GroundType.Type
 var _highlighted := false
 var _hovered_cells: Array[Vector2i] = []
 var _hover_blocked: bool = false
+var _mouse_enemy_id: String = ""  # monster under the mouse; only it shows its status/defence chips
 var _intents: Dictionary = {}
 var _armors: Dictionary = {}
 var _blocks: Dictionary = {}
@@ -64,6 +65,24 @@ func set_hovered_cells(cells: Array[Vector2i], blocked: bool = false) -> void:
 	queue_redraw()
 
 
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		set_mouse_position(to_local((event as InputEventMouseMotion).position))
+
+
+## Tracks which monster is under `local_pos` and redraws when that changes.
+func set_mouse_position(local_pos: Vector2) -> void:
+	var enemy := get_enemy_at(get_cell_at(local_pos))
+	var id := enemy.id if enemy != null else ""
+	if id != _mouse_enemy_id:
+		_mouse_enemy_id = id
+		_overlay.queue_redraw()
+
+
+func get_mouse_enemy_id() -> String:
+	return _mouse_enemy_id
+
+
 static func get_hit_cells(target: Vector2i, pattern: Array[Vector2i]) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	for offset in pattern:
@@ -76,8 +95,8 @@ static func get_hit_cells(target: Vector2i, pattern: Array[Vector2i]) -> Array[V
 
 
 func get_cell_at(local_pos: Vector2) -> Vector2i:
-	var col := int(local_pos.x / cell_size.x)
-	var row := int(local_pos.y / cell_size.y)
+	var col := floori(local_pos.x / cell_size.x)
+	var row := floori(local_pos.y / cell_size.y)
 	if col < 0 or col >= COLS or row < 0 or row >= ROWS:
 		return Vector2i(-1, -1)
 	return Vector2i(col, row)
@@ -301,7 +320,8 @@ func _draw_enemy_overlay(enemy: EnemyData, rect: Rect2, grid_pos: Vector2i) -> v
 			func(c: Vector2i) -> bool: return _hovered_cells.has(c))
 	TokenDraw.card(_overlay, rect, enemy.color, hovered, _highlighted)
 	TokenDraw.hp_bar(_overlay, rect, enemy.current_hp, enemy.max_hp)
-	TokenDraw.side_chips(_overlay, rect, _status_chips(enemy.id), _defence_chips(enemy.id))
+	if hovered or enemy.id == _mouse_enemy_id:
+		TokenDraw.side_chips(_overlay, rect, _status_chips(enemy.id), _defence_chips(enemy.id))
 	if _intents.has(enemy.id):
 		TokenDraw.intent_chip(_overlay, rect, IntentLabel.text_for(enemy, _intents[enemy.id]))
 

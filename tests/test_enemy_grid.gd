@@ -234,3 +234,31 @@ func test_splash_of_line_excludes_hit_cells_and_dedupes() -> void:
 	assert_false(Vector2i(2, 3) in cells)
 	assert_true(Vector2i(2, 1) in cells)
 	assert_true(Vector2i(3, 4) in cells)
+
+
+# --- mouse hover (status/defence chips show only for the hovered monster) ---
+
+func test_mouse_over_wide_enemy_tracks_its_id() -> void:
+	var grid := EnemyGrid.new()
+	grid.place_enemy(EnemyData.new("ogre", "Ogre", 20, Vector2i(2, 1), Color.RED), Vector2i(0, 0))
+	grid.set_mouse_position(grid.cell_size * Vector2(1.5, 0.5))
+	assert_eq(grid.get_mouse_enemy_id(), "ogre")
+	grid.free()
+
+
+func test_mouse_over_empty_cell_clears_hover() -> void:
+	var grid := EnemyGrid.new()
+	grid.place_enemy(EnemyData.new("e1", "Test", 10, Vector2i(1, 1), Color.RED), Vector2i(0, 0))
+	grid.set_mouse_position(grid.cell_size * 0.5)
+	grid.set_mouse_position(grid.cell_size * Vector2(3.5, 3.5))
+	assert_eq(grid.get_mouse_enemy_id(), "")
+	grid.free()
+
+
+func test_mouse_outside_grid_clears_hover() -> void:
+	var grid := EnemyGrid.new()
+	grid.place_enemy(EnemyData.new("e1", "Test", 10, Vector2i(1, 1), Color.RED), Vector2i(0, 0))
+	grid.set_mouse_position(grid.cell_size * 0.5)
+	grid.set_mouse_position(Vector2(-50, -50))
+	assert_eq(grid.get_mouse_enemy_id(), "")
+	grid.free()
