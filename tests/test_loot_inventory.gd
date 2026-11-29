@@ -259,6 +259,49 @@ func test_equip_returns_old_wand_to_loot() -> void:
 	assert_eq(_inv.equipped_wand(0), new)
 
 
+func test_move_wand_to_empty_mage() -> void:
+	_add_mage()
+	_add_mage()
+	var w := _wand()
+	_inv.equip_wand(0, w)
+	_inv.move_equipped_wand(0, 1)
+	assert_null(_inv.equipped_wand(0))
+	assert_eq(_inv.equipped_wand(1), w)
+	assert_eq(_run.pending_loot_wands, [])
+
+
+func test_move_wand_swaps_with_equipped_mage() -> void:
+	_add_mage()
+	_add_mage()
+	var a := _wand()
+	var b := _wand()
+	_inv.equip_wand(0, a)
+	_inv.equip_wand(1, b)
+	_inv.move_equipped_wand(0, 1)
+	assert_eq(_inv.equipped_wand(0), b)
+	assert_eq(_inv.equipped_wand(1), a)
+	assert_eq(_run.pending_loot_wands, [])
+
+
+func test_move_wand_to_same_mage_changes_nothing() -> void:
+	_add_mage()
+	var w := _wand()
+	_inv.equip_wand(0, w)
+	_inv.move_equipped_wand(0, 0)
+	assert_eq(_inv.equipped_wand(0), w)
+	assert_eq(_run.pending_loot_wands, [])
+
+
+func test_move_wand_to_no_mage_changes_nothing() -> void:
+	_add_mage()
+	var w := _wand()
+	_inv.equip_wand(0, w)
+	_inv.move_equipped_wand(0, -1)
+	_inv.move_equipped_wand(0, 5)
+	assert_eq(_inv.equipped_wand(0), w)
+	assert_eq(_run.wands.size(), 1)
+
+
 func test_take_and_return_loot_wand() -> void:
 	var a := _wand()
 	var b := _wand()

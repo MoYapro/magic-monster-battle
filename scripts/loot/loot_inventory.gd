@@ -134,13 +134,28 @@ static func backfire_penalty(mage: MageData) -> int:
 
 # Equips wand on mage_index; returns the previously equipped wand (now back in loot), or null.
 func equip_wand(mage_index: int, wand: WandData) -> WandData:
-	while wands.size() <= mage_index:
-		wands.append(null)
+	_pad_wands(mage_index)
 	var old_wand: WandData = wands[mage_index]
 	wands[mage_index] = wand
 	if old_wand != null:
 		pending_loot_wands.append(old_wand)
 	return old_wand
+
+
+# Moves the wand of mage from_index to mage to_index, swapping with the wand
+# already there. Same mage or a target that is not a mage changes nothing.
+func move_equipped_wand(from_index: int, to_index: int) -> void:
+	if from_index == to_index or to_index < 0 or to_index >= mages.size():
+		return
+	_pad_wands(maxi(from_index, to_index))
+	var moved: WandData = wands[from_index]
+	wands[from_index] = wands[to_index]
+	wands[to_index] = moved
+
+
+func _pad_wands(mage_index: int) -> void:
+	while wands.size() <= mage_index:
+		wands.append(null)
 
 
 func return_loot_wand(wand: WandData) -> void:

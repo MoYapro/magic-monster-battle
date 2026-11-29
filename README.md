@@ -322,6 +322,7 @@ All three mages share a single mana pool that persists between battles.
 - [x] Every killed monster drops a spell into the loot area; the player may pick up at most 3 of them per battle (putting one back frees the pick)
 - [x] One empty wand dropped per battle by the biome; longest body chain capped by layer (3 / 5 / 10), 50% chance of a tip spell
 - [x] Tip spells only come from biome wands and the rare random drop
+- [x] Whole wands can be dragged on the loot screen: loot wands onto a mage (the old wand goes back to loot), equipped wands onto another mage (the two wands swap; dropping anywhere else puts it back)
 
 ### Path Selection
 - [x] Path selection screen showing 2 random unlocked biomes with name, tagline, and current level

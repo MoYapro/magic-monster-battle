@@ -146,6 +146,10 @@ func _try_start_drag(pos: Vector2) -> void:
 		queue_redraw()
 		return
 
+	# Equipped wand displays (click on wand background = drag whole wand)
+	if _try_start_equip_wand_drag(pos):
+		return
+
 	# Spell cards in loot panel
 	var loot_idx := _card_index_at(pos, LOOT_X, _inventory.pending_loot.size())
 	if loot_idx >= 0:
@@ -169,6 +173,19 @@ func _try_start_drag(pos: Vector2) -> void:
 		queue_redraw()
 
 
+func _try_start_equip_wand_drag(pos: Vector2) -> bool:
+	var mage_idx := _equip_wand_index_at(pos)
+	if mage_idx < 0:
+		return false
+	_dragging_wand = _inventory.equipped_wand(mage_idx)
+	_drag_wand_source = mage_idx
+	_equip_wand_displays[mage_idx].visible = false
+	_drag_pos = pos
+	get_viewport().set_input_as_handled()
+	queue_redraw()
+	return true
+
+
 func _end_drag(pos: Vector2) -> void:
 	if _dragging_wand != null:
 		_end_drag_wand(pos)
@@ -184,15 +201,23 @@ func _end_drag(pos: Vector2) -> void:
 
 
 func _end_drag_wand(pos: Vector2) -> void:
+	if _drag_wand_source >= 0:
+		_inventory.move_equipped_wand(_drag_wand_source, _mage_equip_index_at(pos))
+		_rebuild_equip_wands()
+	else:
+		_drop_loot_wand(pos)
+	_dragging_wand = null
+	_drag_wand_source = -2
+	queue_redraw()
+
+
+func _drop_loot_wand(pos: Vector2) -> void:
 	var mage_idx := _mage_equip_index_at(pos)
 	if mage_idx >= 0:
 		_equip_wand_at(mage_idx, _dragging_wand)
 	else:
 		_inventory.return_loot_wand(_dragging_wand)
 		_add_loot_wand_display(_dragging_wand)
-	_dragging_wand = null
-	_drag_wand_source = -2
-	queue_redraw()
 
 
 func _try_drop_on_wand_slot(pos: Vector2) -> bool:
@@ -289,6 +314,14 @@ func _loot_wand_index_at(pos: Vector2) -> int:
 	for i in _loot_wand_displays.size():
 		var wd := _loot_wand_displays[i]
 		if Rect2(wd.position, wd.get_display_size() * wd.scale).has_point(pos):
+			return i
+	return -1
+
+
+func _equip_wand_index_at(pos: Vector2) -> int:
+	for i in _equip_wand_displays.size():
+		var wd := _equip_wand_displays[i]
+		if wd != null and Rect2(wd.position, wd.get_display_size() * wd.scale).has_point(pos):
 			return i
 	return -1
 
@@ -429,7 +462,7 @@ func _draw_equip_wand_panel() -> void:
 		if i >= _inventory.mages.size():
 			break
 		_draw_mage_header(_inventory.mages[i], _mage_row_ys[i])
-		if _equip_wand_displays[i] == null:
+		if _equip_wand_displays[i] == null or not _equip_wand_displays[i].visible:
 			_draw_empty_wand_slot(i)
 
 
