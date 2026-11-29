@@ -201,8 +201,20 @@ static func hp_bar(ci: CanvasItem, rect: Rect2, hp: int, max_hp: int, incoming :
 		if w > 0.0:
 			ci.draw_rect(Rect2(rect.position + Vector2(x0, 0), Vector2(w, rect.size.y)), colors[mini(i - 1, colors.size() - 1)])
 	if shield > 0:
-		var sw: float = minf(rect.size.x, px.call(shield))
-		ci.draw_rect(Rect2(rect.end.x - sw, rect.position.y, sw, rect.size.y), Color(Palette.COLOR_SHIELD_EDGE, 0.75))
+		var span := shield_span(hp, shield, max_hp)
+		var x0: float = px.call(span.x)
+		ci.draw_rect(Rect2(rect.position.x + x0, rect.position.y, px.call(span.y) - x0, rect.size.y),
+				Color(Palette.COLOR_SHIELD_EDGE, 0.75))
+
+
+## Shield segment [start, end] in HP units: it ends where the current HP ends, and starts at 0
+## instead when it would stick out to the left.
+static func shield_span(hp: int, shield: int, max_hp: int) -> Vector2i:
+	var width := mini(shield, max_hp)
+	var end := clampi(hp, 0, max_hp)
+	if end - width < 0:
+		return Vector2i(0, width)
+	return Vector2i(end - width, end)
 
 
 static func mana_pips(ci: CanvasItem, start: Vector2, filled: int, total: int, r := 5.0, gap := 13.0) -> void:
