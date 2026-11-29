@@ -269,7 +269,7 @@ All three mages share a single mana pool that persists between battles.
   - [x] Leech: heals the source enemy by 1 per mana the mage spends; self-removes at turn end
 - [x] Slot blockers (`SlotBlocker` / `SlotBlockers`): a wand slot can carry one blocker (kind + stacks); a blocked slot cannot be charged (its charges are lost when it gets blocked) and acts like an uncharged slot when the wand zaps — its spell is skipped and its chain ends there. **Frozen** thaws after 2 rounds or when a fire spell hits the wand; **Bramble** loses one stack per spell hit on the wand; **Tainted** loses stacks only to Cleanse (N stacks, taken slot by slot) and frees at 0. Blocked sockets are dimmed and ringed in the blocker's colour with its icon and stacks/rounds left
 - [x] Wands are targets: clicking a wand while aiming zaps it; the hit harms nobody and only its slot blockers react
-- [x] Frost Mage's Frost Nova freezes a slot of the target mage's wand instead of the mage (shown in the intent like the web); only bosses freeze mages
+- [x] Frost Mage's Frost Nova freezes a slot of the target mage's wand instead of the mage (the slot is picked when the intent is rolled); only bosses freeze mages
 - [x] Line-of-sight blocking — enemies and blocking obstacles (`is_blocking`) prevent targeting cells behind them; only the clicked cell is checked
 
 ### Wand System
@@ -304,6 +304,7 @@ All three mages share a single mana pool that persists between battles.
 - [x] War Drummer (boss): forces Raise Fallen when no skeletons are alive or dead; otherwise selects randomly from action pool
 - [x] Wet Healing trait: heals the monster each round by a per-monster amount per wet stack (Bog Shambler 5, Grove Tender 3, Treant 10); does not consume wet stacks
 - [x] Revenge Revive trait (Bone Caller): when a monster dies, revives the strongest dead ally at full HP in its last cell (or a random free cell); monsters with Revenge Revive cannot be revived
+- [x] Crag Arbalester (Mountain): 35 HP, armor 10, Crossbow Bolt 8, role Damage, rating 24; Anchored trait — pushes never move it (no art yet: drawn as a placeholder token)
 
 ### Loot
 - [x] Each killed monster drops one spell from its own pool (2–3 spells); 1% chance of any spell instead, tips included

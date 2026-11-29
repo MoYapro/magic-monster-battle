@@ -490,7 +490,7 @@ func _push_occupant(
 		distance: int, collision_damage: int,
 		push_dir: Vector2i = Vector2i(1, 0)) -> void:
 	var info := _get_occupant_push_info(setup, state, id)
-	if info.is_empty():
+	if info.is_empty() or MonsterTraitAnchored.is_anchored(setup.get_enemy(id)):
 		return
 	var pos: Vector2i = info["pos"]
 	var grid_size: Vector2i = info["grid_size"]

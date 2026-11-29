@@ -96,7 +96,7 @@ static func _build() -> Array[BiomeData]:
 	tundra.monster_pool          = [Skeleton, FrostMage, Troll]
 	forest.monster_pool          = [Goblin, Treant, ShadowPanther]
 	swamp.monster_pool           = [BogShambler, Witch, Troll]
-	mountain.monster_pool        = [ShieldOgre, StoneGiant, WarDrummer]
+	mountain.monster_pool        = [ShieldOgre, StoneGiant, WarDrummer, CragArbalester]
 
 	pyramids.monster_pool        = [Skeleton, Scorpion, CursedKnight, BoneCaller]
 	coast.monster_pool           = [Goblin, Witch, ShadowPanther, WraithBlade]
