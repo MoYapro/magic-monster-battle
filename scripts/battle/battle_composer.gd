@@ -43,6 +43,39 @@ static func compose(biome: BiomeData, biome_level: int, rng: RandomNumberGenerat
 	}
 
 
+# The biome's boss at its spot, its fixed obstacles, some random biome obstacles, then its mobs.
+static func compose_boss(biome: BiomeData, rng: RandomNumberGenerator) -> Dictionary:
+	var boss: BossData = biome.boss.new()
+	var occupied: Dictionary = {}
+	_occupy(occupied, boss.boss_position(), boss.grid_size)
+	var obstacles: Array[ObstacleData] = []
+	var obstacle_positions: Array[Vector2i] = []
+	for pair: Array in boss.fixed_obstacles(rng):
+		obstacles.append(pair[0])
+		obstacle_positions.append(pair[1])
+		_occupy(occupied, pair[1], (pair[0] as ObstacleData).grid_size)
+	var extra := _select_obstacles(biome.obstacle_pool, rng, boss.random_obstacle_count())
+	_append_placed(extra, _place_items(extra, rng, occupied), obstacles, obstacle_positions)
+	var enemies: Array[EnemyData] = [boss]
+	var positions: Array[Vector2i] = [boss.boss_position()]
+	var mobs := boss.starting_mobs(rng)
+	_append_placed(mobs, _place_items(mobs, rng, occupied), enemies, positions)
+	return {"enemies": enemies, "positions": positions,
+			"obstacles": obstacles, "obstacle_positions": obstacle_positions}
+
+
+static func _occupy(occupied: Dictionary, pos: Vector2i, size: Vector2i) -> void:
+	for cell: Vector2i in EnemyGrid.get_cells_for_enemy(pos, size):
+		occupied[cell] = true
+
+
+static func _append_placed(items: Array, raw: Array[Vector2i], out_items: Array, out_positions: Array[Vector2i]) -> void:
+	for i in items.size():
+		if raw[i].x >= 0:
+			out_items.append(items[i])
+			out_positions.append(raw[i])
+
+
 static func _select_monsters(
 	pool: Array,
 	battle_type: BattleType,
@@ -92,7 +125,7 @@ static func obstacle_pool_for(biome: BiomeData, biome_level: int) -> Array:
 	return biome.obstacle_pool.filter(func(cls) -> bool: return not cls.new().is_blocking)
 
 
-static func _select_obstacles(pool: Array, rng: RandomNumberGenerator) -> Array[ObstacleData]:
+static func _select_obstacles(pool: Array, rng: RandomNumberGenerator, count: int = -1) -> Array[ObstacleData]:
 	if pool.is_empty():
 		return []
 	var weights: Array[int] = []
@@ -102,7 +135,8 @@ static func _select_obstacles(pool: Array, rng: RandomNumberGenerator) -> Array[
 		weights.append(w)
 		total_weight += w
 
-	var count := rng.randi_range(4, 6)
+	if count < 0:
+		count = rng.randi_range(4, 6)
 	var obstacles: Array[ObstacleData] = []
 	var id_counts: Dictionary = {}
 	for _i in count:

@@ -54,6 +54,11 @@ func starting_mobs(_rng: RandomNumberGenerator) -> Array[EnemyData]:
 	return []
 
 
-## null = the biome's usual random obstacles.
-func starting_obstacles(_rng: RandomNumberGenerator) -> Variant:
-	return null
+## Obstacles at fixed cells, placed before anything else: [[ObstacleData, Vector2i], ...]; ids must be unique.
+func fixed_obstacles(_rng: RandomNumberGenerator) -> Array:
+	return []
+
+
+## How many of the biome's usual random obstacles join the fight.
+func random_obstacle_count() -> int:
+	return 4

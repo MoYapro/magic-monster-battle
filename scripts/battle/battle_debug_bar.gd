@@ -64,6 +64,8 @@ func _build_monsters_list() -> void:
 			seen[cls] = true
 			var instance: EnemyData = cls.new()
 			_monsters.append([instance.display_name, cls])
+		if biome.boss != null:
+			_monsters.append([(biome.boss.new() as EnemyData).display_name + " (boss)", biome.boss])
 	_monsters.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 
 

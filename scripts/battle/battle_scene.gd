@@ -285,9 +285,11 @@ func _build_setup() -> void:
 	if biome == null:
 		biome = BiomesData.all()[0]
 	enemy_grid.set_ground_tiles(GroundTiles.base_for_biome(biome.name))
-	enemy_grid.set_title(biome.name)
 	var biome_level: int = _debug_bar.get_level()
-	var composition := BattleComposer.compose(biome, biome_level, rng)
+	var boss_battle := RunProgress.is_boss_battle(GameState)
+	var composition := BattleComposer.compose_boss(biome, rng) if boss_battle \
+			else BattleComposer.compose(biome, biome_level, rng)
+	enemy_grid.set_title(BattleRules.battle_title(biome, composition["enemies"], boss_battle))
 	_battle_enemies = composition["enemies"]
 	_battle_positions = composition["positions"]
 	_battle_obstacles = composition["obstacles"]

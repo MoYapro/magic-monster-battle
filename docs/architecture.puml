@@ -53,6 +53,7 @@ package "Enemies" {
   [ObstacleData / Obstacles]
   [StatusData]
   [SlotBlockers\nfrozen / bramble / tainted]
+  [BossData / BossRules\nphases, round hooks, spawning]
 }
 
 ' --- World / Progression ---
@@ -127,6 +128,10 @@ GameState --> [BattleScene] : mages, wands,\ncurrent_biome
 [BattleComposer] --> [BiomeData / BiomesData] : monster & obstacle pools
 [EnemyData / Monsters] --> [MonsterActions] : action pool
 [EnemyData / Monsters] --> [MonsterTraits] : passive traits
+[BossData / BossRules\nphases, round hooks, spawning] --|> [EnemyData / Monsters]
+[Actions] --> [BossData / BossRules\nphases, round hooks, spawning] : phase check after zap / end turn,\nround hooks in end turn
+[BattleComposer] --> [BossData / BossRules\nphases, round hooks, spawning] : compose_boss (10th starter battle)
+[BiomeData / BiomesData] --> [BossData / BossRules\nphases, round hooks, spawning] : boss per starter biome
 [Actions] --> [StatusData] : apply / tick statuses
 [BattleState] --> [StatusData] : stores active statuses
 [BattleState] --> [SlotBlockers\nfrozen / bramble / tainted] : per-mage blocked wand slots
