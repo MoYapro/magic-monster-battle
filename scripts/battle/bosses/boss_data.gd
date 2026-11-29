@@ -45,6 +45,11 @@ func on_round_start(_state: BattleState, _setup: BattleSetup, _rng: RandomNumber
 
 # --- battle layout ---
 
+## Fixed ground for the boss stage (cell -> GroundType.Type); empty keeps the random ground.
+func arena_ground() -> Dictionary:
+	return {}
+
+
 func boss_position() -> Vector2i:
 	return Vector2i(EnemyGrid.COLS - grid_size.x, (EnemyGrid.ROWS - grid_size.y) / 2)
 

@@ -3,11 +3,18 @@ class_name ThornStag extends BossData
 # Forest boss. Phase 1 "Growing Thicket": a Thornbush sprouts every round and grows into a
 # blocking Tree after 2 rounds (frozen sprouts wait); whenever he stands in sight at the start
 # of a round he steps behind cover. Phase 2 "Crown of Thorns": a bramble grows into a slot of
-# a random mage's wand every round.
+# a random mage's wand every round. His glade has two ponds: when he starts a round burning he
+# wades into one (hidden if he can), which puts his fire out and leaves him wet.
 
 const SPROUT_PREFIX := "thicket_sprout"
 const TREE_PREFIX := "thicket_tree"
 const GROW_ROUNDS := 2
+const POND_WET := 2
+# Two 2x2 ponds in the back corners of the glade.
+const POND_CELLS: Array[Vector2i] = [
+	Vector2i(3, 0), Vector2i(4, 0), Vector2i(3, 1), Vector2i(4, 1),
+	Vector2i(3, 5), Vector2i(4, 5), Vector2i(3, 6), Vector2i(4, 6),
+]
 
 
 func _init() -> void:
@@ -28,6 +35,13 @@ func fixed_obstacles(_rng: RandomNumberGenerator) -> Array:
 	return [[tree, boss_position() - Vector2i(1, 0)]]
 
 
+func arena_ground() -> Dictionary:
+	var ground := {}
+	for cell: Vector2i in POND_CELLS:
+		ground[cell] = GroundType.Type.PUDDLE
+	return ground
+
+
 func random_obstacle_count() -> int:
 	return 3
 
@@ -43,6 +57,7 @@ func starting_mobs(_rng: RandomNumberGenerator) -> Array[EnemyData]:
 
 func on_round_start(state: BattleState, setup: BattleSetup, rng: RandomNumberGenerator) -> void:
 	var es := state.enemies[id] as EnemyState
+	var doused := douse_in_pond(state, setup)
 	if es.phase == 2:
 		grow_bramble(state, setup, rng)
 		return
@@ -51,7 +66,8 @@ func on_round_start(state: BattleState, setup: BattleSetup, rng: RandomNumberGen
 		var sprouts: Dictionary = es.memory.get("sprouts", {})
 		sprouts[_last_obstacle_id(setup)] = state.round
 		es.memory["sprouts"] = sprouts
-	take_cover(state, setup)
+	if not doused:
+		take_cover(state, setup)
 
 
 static func _last_obstacle_id(setup: BattleSetup) -> String:
@@ -138,6 +154,41 @@ func _free_for_self(setup: BattleSetup, state: BattleState, pos: Vector2i) -> bo
 	return EnemyGrid.get_cells_for_enemy(pos, grid_size).all(func(c: Vector2i) -> bool:
 		var occupant := setup.get_occupant_at(c, state)
 		return occupant.is_empty() or occupant == id)
+
+
+# --- ponds ---
+
+## When burning, wades into the nearest free pond (a hidden one first): the fire goes out and
+## he is wet. False when he isn't burning or no pond has room.
+func douse_in_pond(state: BattleState, setup: BattleSetup) -> bool:
+	var es := state.enemies[id] as EnemyState
+	if not es.combatant.statuses.any(func(s: StatusData) -> bool: return s is StatusFire):
+		return false
+	var spot := _best_pond_spot(state, setup)
+	if spot.x < 0:
+		return false
+	es.position = spot
+	es.combatant.statuses.assign(es.combatant.statuses.filter(
+			func(s: StatusData) -> bool: return not (s is StatusFire)))
+	state.add_enemy_status(id, StatusWet.new(POND_WET))
+	return true
+
+
+func _best_pond_spot(state: BattleState, setup: BattleSetup) -> Vector2i:
+	var es := state.enemies[id] as EnemyState
+	var start := setup.get_enemy_pos(setup.enemies.find(self), state)
+	var best := Vector2i(-1, -1)
+	var best_score := INF
+	for pos: Vector2i in _spots(setup, state, start) + [start]:
+		if not EnemyGrid.get_cells_for_enemy(pos, grid_size).all(func(c: Vector2i) -> bool: return POND_CELLS.has(c)):
+			continue
+		es.position = pos
+		var score := absi(pos.x - start.x) + absi(pos.y - start.y) + (100 if is_exposed(state, setup) else 0)
+		if score < best_score:
+			best = pos
+			best_score = score
+	es.position = start
+	return best
 
 
 # --- crown of thorns ---

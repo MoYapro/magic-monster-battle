@@ -60,11 +60,23 @@ func _fill_monsters(state: BattleState) -> void:
 
 
 func _fill_ground(state: BattleState, rng: RandomNumberGenerator) -> void:
+	var arena := _arena_ground()
 	for row in EnemyGrid.ROWS:
 		for col in EnemyGrid.COLS:
 			var cs := CellState.new()
-			cs.ground = GroundType.Type.PUDDLE if rng.randf() < 0.5 else GroundType.Type.SOIL
+			if arena.is_empty():
+				cs.ground = GroundType.Type.PUDDLE if rng.randf() < 0.5 else GroundType.Type.SOIL
+			else:
+				cs.ground = arena.get(Vector2i(col, row), GroundType.Type.SOIL)
 			state.cells[Vector2i(col, row)] = cs
+
+
+# A boss stage brings its own ground; other battles roll it.
+func _arena_ground() -> Dictionary:
+	for enemy: EnemyData in enemies:
+		if enemy is BossData:
+			return (enemy as BossData).arena_ground()
+	return {}
 
 
 func _fill_obstacles(state: BattleState) -> void:

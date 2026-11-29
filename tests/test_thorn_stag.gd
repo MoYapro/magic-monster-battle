@@ -104,3 +104,28 @@ func test_phase_two_grows_a_bramble_into_a_wand_each_round() -> void:
 			brambles += 1 if b.kind == SlotBlocker.BRAMBLE else 0
 	assert_eq(brambles, 1)
 	assert_eq(_sprouts(state).size(), 0)
+
+
+func test_glade_has_ponds_and_no_other_puddles() -> void:
+	var setup := F.boss_only(ThornStag.new())
+	var state := setup.make_initial_state()
+	for cell: Vector2i in state.cells:
+		var puddle: bool = state.get_cell(cell).ground == GroundType.Type.PUDDLE
+		assert_eq(puddle, ThornStag.POND_CELLS.has(cell), str(cell))
+
+
+func test_burning_stag_wades_into_a_pond_and_the_fire_goes_out() -> void:
+	var setup := F.boss_only(ThornStag.new())
+	var state := F.state(setup)
+	state.add_enemy_status("thorn_stag_1", StatusFire.new(120))
+	assert_true((setup.enemies[0] as ThornStag).douse_in_pond(state, setup))
+	var es := F.es(state, "thorn_stag_1")
+	assert_true(ThornStag.POND_CELLS.has(es.position))
+	assert_false(es.combatant.statuses.any(func(s: StatusData) -> bool: return s is StatusFire))
+	assert_true(es.combatant.statuses.any(func(s: StatusData) -> bool: return s is StatusWet))
+
+
+func test_stag_that_is_not_burning_stays_out_of_the_pond() -> void:
+	var setup := F.boss_only(ThornStag.new())
+	var state := F.state(setup)
+	assert_false((setup.enemies[0] as ThornStag).douse_in_pond(state, setup))
