@@ -6,7 +6,7 @@ func _init() -> void:
 	description = "A colossal stone behemoth that shrugs off massive damage and crushes all below."
 	main_role = MonsterRole.Type.DRAIN_TANK
 	off_role = MonsterRole.Type.BRUISER
-	difficulty_rating = 70
+	difficulty_rating = 140
 	traits = [MonsterTraitArmor.new(50)]
 	drop_pool = [SpellShield.create(), SpellAmplify.create(), SpellForcePush.create()]
 	action_pool = [

@@ -5,7 +5,7 @@ func _init() -> void:
 	description = "A hulking ogre hiding behind thick armor, soaking up punishment for its allies."
 	main_role = MonsterRole.Type.TANK
 	off_role = MonsterRole.Type.BRUISER
-	difficulty_rating = 69
+	difficulty_rating = 138
 	traits = [MonsterTraitArmor.new(30)]
 	drop_pool = [SpellShield.create(), SpellEmber.create()]
 	action_pool = [
