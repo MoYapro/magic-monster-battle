@@ -18,6 +18,12 @@ var reactive: bool = false   # branch on target's existing conditions at hit tim
 var sunder: bool = false     # each damage point strips two armor
 var status_amps: Array[String] = []  # distinct statuses ("fire"/"wet"/"poison") that double damage
 var splash: int = 0          # 1: orthogonal neighbours, 2+: all 8 surrounding cells
+var hit_damage: int = -1     # biggest damage it dealt to one enemy, with on-hit bonuses; -1 = no enemy hit
+
+
+## Damage to show for this event: what it really dealt to an enemy, else its base damage.
+func shown_damage() -> int:
+	return hit_damage if hit_damage >= 0 else total_damage
 
 # BACKFIRE fields
 var backfire_damage: int

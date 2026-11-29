@@ -41,8 +41,8 @@ static func _text_for(ev: CastEvent) -> String:
 	match ev.type:
 		CastEvent.Type.PROJECTILE:
 			var name := ev.spell.display_name if ev.spell != null else "???"
-			if ev.total_damage > 0:
-				return "%s  %d" % [name, ev.total_damage]
+			if ev.shown_damage() > 0:
+				return "%s  %d" % [name, ev.shown_damage()]
 			return name
 		CastEvent.Type.FIZZLE:
 			return "Fizzle"

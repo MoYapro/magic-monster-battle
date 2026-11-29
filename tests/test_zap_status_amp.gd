@@ -106,3 +106,39 @@ func test_merged_branch_amp_benefits_from_other_branch_fire() -> void:
 	assert_eq(_zap([_slot("em", 0, 0, "s", SpellEmber.create()),
 			_slot("sm", 0, 1, "s", SpellScorchMark.create()),
 			_slot("s", 1, 0, "tip", _strike())]), 32, "Em 3, Strike 5, amplified Strike 10")
+
+
+# --- shown damage (floating numbers) ---
+
+func _zap_events(slots: Array, statuses: Array = []) -> Array[CastEvent]:
+	var setup := _setup(slots)
+	var state := BattleState.new()
+	var es := EnemyState.new()
+	es.combatant.hp = 50
+	es.combatant.statuses.assign(statuses)
+	state.enemies["e1"] = es
+	var ms := MageState.new()
+	ms.combatant.hp = 30
+	for slot: SpellSlotData in setup.wands[0].slots:
+		ms.slot_charges[slot.id] = 1
+	state.mages.append(ms)
+	state.mana = 10
+	return ActionZapWand.new(0, Vector2i(2, 3)).apply(state, setup).cast_events
+
+
+func test_shown_damage_includes_amp_against_burning_target() -> void:
+	var events := _zap_events([_slot("sm", 0, 0, "s", SpellScorchMark.create()),
+			_slot("s", 1, 0, "tip", _strike())], [StatusFire.new(1)])
+	assert_eq(events[0].shown_damage(), 10)
+
+
+func test_shown_damage_is_base_damage_without_matching_status() -> void:
+	var events := _zap_events([_slot("sm", 0, 0, "s", SpellScorchMark.create()),
+			_slot("s", 1, 0, "tip", _strike())])
+	assert_eq(events[0].shown_damage(), 5)
+
+
+func test_shown_damage_falls_back_to_base_when_nothing_was_hit() -> void:
+	var ev := CastEvent.new()
+	ev.total_damage = 7
+	assert_eq(ev.shown_damage(), 7)
