@@ -9,6 +9,7 @@ var pose: Node2D
 var joints: Dictionary[String, Node2D]
 var head: Node2D
 var weapons: Array[Node2D] = []
+var recoilers: Array[Node2D] = []
 var _rest: Dictionary = {}  # node -> [position, rotation, scale]
 var _rng := RandomNumberGenerator.new()
 
@@ -22,6 +23,8 @@ func _init(p_pose: Node2D, p_joints: Dictionary[String, Node2D], seed_value: int
 	head = joints.get(MonsterParts.head(names))
 	for w in MonsterParts.weapons(names):
 		weapons.append(joints[w])
+	for r in MonsterParts.recoilers(names):
+		recoilers.append(joints[r])
 	for n: Node2D in [pose] + joints.values():
 		_rest[n] = [n.position, n.rotation, n.scale]
 
@@ -46,11 +49,20 @@ func attack() -> Tween:
 	t.tween_property(pose, "position", _rest_pos(pose) + Vector2(22 * FACING, 0), 0.1).set_ease(Tween.EASE_IN)
 	t.parallel().tween_property(pose, "rotation", 0.06 * FACING, 0.1)
 	_swing(t, 0.45, 0.1)
+	_recoil(t, Vector2(-12 * FACING, -4), -0.25 * FACING, 0.06)
 	t.tween_interval(0.06)
 	t.tween_property(pose, "position", _rest_pos(pose), 0.24).set_ease(Tween.EASE_OUT)
 	t.parallel().tween_property(pose, "rotation", 0.0, 0.24)
 	_swing(t, 0.0, 0.24)
+	_recoil(t, Vector2.ZERO, 0.0, 0.24)
 	return t
+
+
+## Ranged weapons jerk back and up on the shot, then settle.
+func _recoil(t: Tween, offset: Vector2, angle: float, time: float) -> void:
+	for r in recoilers:
+		t.parallel().tween_property(r, "position", _rest_pos(r) + offset, time)
+		t.parallel().tween_property(r, "rotation", _rest[r][1] + angle, time)
 
 
 func _swing(t: Tween, angle: float, time: float) -> void:

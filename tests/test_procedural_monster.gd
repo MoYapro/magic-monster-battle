@@ -7,6 +7,12 @@ func test_head_and_weapons_found_by_name() -> void:
 	assert_eq(MonsterParts.weapons(names), ["knife"] as Array[String])
 
 
+func test_crossbow_recoils_instead_of_swinging() -> void:
+	var names: Array[String] = ["helm", "crossbow", "forearm_near", "boulder"]
+	assert_eq(MonsterParts.recoilers(names), ["crossbow"] as Array[String])
+	assert_true(MonsterParts.weapons(names).is_empty())
+
+
 func test_no_head_gives_empty_name() -> void:
 	assert_eq(MonsterParts.head(["blade", "guard"] as Array[String]), "")
 
