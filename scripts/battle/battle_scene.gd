@@ -642,6 +642,14 @@ func _place_enemy_at(cell: Vector2i) -> void:
 	_place_cls = null
 
 
+## A right-click always leaves aim mode first; it is not consumed, so it still does its normal job
+## (e.g. taking mana back out of a spell slot).
+func _input(event: InputEvent) -> void:
+	if _targeting_wand != null and event is InputEventMouseButton and event.pressed \
+			and event.button_index == MOUSE_BUTTON_RIGHT:
+		_cancel_targeting()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed \
 			and event.keycode == KEY_Z and event.ctrl_pressed:
