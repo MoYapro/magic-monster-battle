@@ -16,12 +16,12 @@ func apply(state: BattleState, setup: BattleSetup) -> ActionResult:
 		result.state = new_state
 		return result
 	var slot := setup.wands[mage_index].get_slot(slot_id)
-	if slot == null or slot.spell == null:
+	if slot == null:
 		result.state = new_state
 		return result
 	var ms := new_state.mages[mage_index] as MageState
 	var current: int = ms.slot_charges.get(slot_id, 0)
-	if current >= slot.spell.mana_cost:
+	if current >= slot.mana_cost():
 		result.state = new_state
 		return result
 	ms.slot_charges[slot_id] = current + 1

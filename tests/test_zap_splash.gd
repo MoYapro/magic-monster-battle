@@ -28,7 +28,7 @@ func _enemy(id: String, hp: int = 50, size := Vector2i(1, 1)) -> EnemyData:
 	return EnemyData.new(id, id, hp, size, Color.RED)
 
 
-func _zap(slots: Array, enemies: Array, positions: Array, tip: SpellData = SpellSingle.create(),
+func _zap(slots: Array, enemies: Array, positions: Array, tip: SpellData = null,
 		obstacles: Array = [], obstacle_positions: Array = []) -> BattleState:
 	var wand_slots: Array[SpellSlotData] = []
 	wand_slots.assign(slots + [_slot("tip", 9, "", tip)])
@@ -138,7 +138,7 @@ func test_splash_respects_armor_and_block() -> void:
 	var setup_enemies := [_enemy("t"), _enemy("right"), _enemy("down")]
 	var slots := _splash_chain(1, _strike())
 	var wand_slots: Array[SpellSlotData] = []
-	wand_slots.assign(slots + [_slot("tip", 9, "", SpellSingle.create())])
+	wand_slots.assign(slots + [_slot("tip", 9, "", null)])
 	var e: Array[EnemyData] = []
 	e.assign(setup_enemies)
 	var setup := BattleSetup.new(e, [TARGET, Vector2i(3, 3), Vector2i(2, 4)] as Array[Vector2i],
@@ -154,14 +154,14 @@ func test_splash_respects_armor_and_block() -> void:
 
 func test_splash_damages_obstacle() -> void:
 	var rock := ObstacleData.new("rock_1", "Rock", Vector2i(1, 1), Color.GRAY, 10)
-	var result := _zap(_splash_chain(1, _strike()), [_enemy("t")], [TARGET], SpellSingle.create(),
+	var result := _zap(_splash_chain(1, _strike()), [_enemy("t")], [TARGET], null,
 			[rock], [Vector2i(3, 3)])
 	assert_eq((result.obstacles["rock_1"] as ObstacleState).combatant.hp, 7)
 
 
 func test_splash_destroys_weak_obstacle() -> void:
 	var rock := ObstacleData.new("rock_1", "Rock", Vector2i(1, 1), Color.GRAY, 2)
-	var result := _zap(_splash_chain(1, _strike()), [_enemy("t")], [TARGET], SpellSingle.create(),
+	var result := _zap(_splash_chain(1, _strike()), [_enemy("t")], [TARGET], null,
 			[rock], [Vector2i(3, 3)])
 	assert_false(result.obstacles.has("rock_1"))
 

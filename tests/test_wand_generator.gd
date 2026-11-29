@@ -110,3 +110,8 @@ func test_biome_wand_tip_present_about_half_the_time() -> void:
 		if WandGenerator.generate_biome_wand(rng, 1).get_tip_slot().spell != null:
 			with_tip += 1
 	assert_between(with_tip, 150, 250)
+
+
+func test_single_is_no_longer_a_tip_spell() -> void:
+	var ids := SpellRegistry.all_tip_spells().map(func(s: SpellData) -> String: return s.spell_id)
+	assert_false(ids.has("single"))

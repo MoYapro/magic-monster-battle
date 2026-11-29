@@ -16,7 +16,7 @@ func _strike() -> SpellData:
 
 func _setup(slots: Array) -> BattleSetup:
 	var wand_slots: Array[SpellSlotData] = []
-	wand_slots.assign(slots + [_slot("tip", 9, 0, "", SpellSingle.create())])
+	wand_slots.assign(slots + [_slot("tip", 9, 0, "", null)])
 	return BattleSetup.new([EnemyData.new("e1", "Target", 50, Vector2i(1, 1), Color.RED)] as Array[EnemyData],
 			[Vector2i(2, 3)] as Array[Vector2i], [MageData.new("Mage", 30)] as Array[MageData],
 			[WandData.new(wand_slots)] as Array[WandData], 10)

@@ -88,7 +88,7 @@ func test_start_new_game_offers_four_starter_wands() -> void:
 	RunProgress.start_new_game(run, _rng(1))
 	assert_eq(run.pending_loot_wands.size(), 4)
 	for w: WandData in run.pending_loot_wands:
-		assert_eq(w.get_tip_slot().spell.spell_id, SpellSingle.create().spell_id)
+		assert_null(w.get_tip_slot().spell)
 
 
 func test_start_new_game_appends_to_existing_loot_wands() -> void:

@@ -8,6 +8,14 @@ var is_tip: bool:
 	get: return next_id.is_empty()
 var spell: SpellData = null
 
+const DEFAULT_TIP_COST := 1  # an empty tip fires a single-cell hit for this much mana
+
+
+func mana_cost() -> int:
+	if spell != null:
+		return spell.mana_cost
+	return DEFAULT_TIP_COST if is_tip else 0
+
 
 func _init(p_id: String, p_col: int, p_row: int, p_next_id: String = "") -> void:
 	id = p_id

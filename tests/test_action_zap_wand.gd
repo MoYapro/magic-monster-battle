@@ -5,7 +5,7 @@ func _make_setup(body_spell: SpellData, enemy: EnemyData) -> BattleSetup:
 	var body := SpellSlotData.new("s0_0", 0, 0, "tip")
 	body.spell = body_spell
 	var tip := SpellSlotData.new("tip", 1, 0)
-	tip.spell = SpellSingle.create()
+	tip.spell = null
 	var wand := WandData.new([body, tip])
 	var mage := MageData.new("Mage", 30)
 	var mages: Array[MageData] = [mage]
@@ -176,7 +176,7 @@ func test_lightning_bounces_to_second_enemy() -> void:
 	var body := SpellSlotData.new("s0_0", 0, 0, "tip")
 	body.spell = SpellLightning.create()
 	var tip := SpellSlotData.new("tip", 1, 0)
-	tip.spell = SpellSingle.create()
+	tip.spell = null
 	var wand := WandData.new([body, tip])
 	var mage := MageData.new("Mage", 30)
 	var setup := BattleSetup.new(
@@ -288,7 +288,7 @@ func test_parallel_identical_spells_do_not_stack_on_zap() -> void:
 	var b := SpellSlotData.new("b", 0, 1, "tip")
 	b.spell = SpellBone.create()
 	var tip := SpellSlotData.new("tip", 1, 0)
-	tip.spell = SpellSingle.create()
+	tip.spell = null
 	var enemy := EnemyData.new("e1", "Target", 100, Vector2i(1, 1), Color.WHITE)
 	var setup := BattleSetup.new([enemy] as Array[EnemyData], [Vector2i(0, 0)] as Array[Vector2i],
 			[MageData.new("Mage", 30)] as Array[MageData], [WandData.new([a, b, tip])] as Array[WandData], 10)
@@ -308,7 +308,7 @@ func _wand_slot(id: String, col: int, row: int, next_id: String, spell: SpellDat
 
 func _multi_setup(slots: Array, enemies: Array, positions: Array) -> BattleSetup:
 	var wand_slots: Array[SpellSlotData] = []
-	wand_slots.assign(slots + [_wand_slot("tip", 9, 0, "", SpellSingle.create())])
+	wand_slots.assign(slots + [_wand_slot("tip", 9, 0, "", null)])
 	var typed_enemies: Array[EnemyData] = []
 	typed_enemies.assign(enemies)
 	var typed_positions: Array[Vector2i] = []

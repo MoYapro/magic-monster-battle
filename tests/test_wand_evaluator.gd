@@ -207,7 +207,7 @@ func _two_parallel_ember_pairs() -> WandData:
 		_slot("b0", 0, 1, "b1", SpellEmber.create()),
 		_slot("a1", 1, 0, "tip", SpellEmber.create()),
 		_slot("b1", 1, 1, "tip", SpellEmber.create()),
-		_slot("tip", 2, 1, "", SpellSingle.create()),
+		_slot("tip", 2, 1, "", null),
 	])
 
 
@@ -400,7 +400,7 @@ func test_harmony_in_each_branch_counts_its_own_spells() -> void:
 		_slot("vn", 1, 0, "em", SpellVenom.create()),
 		_slot("ha2", 1, 1, "em", SpellHarmony.create()),
 		_slot("em", 2, 0, "tip", SpellEmber.create()),
-		_slot("tip", 3, 0, "", SpellSingle.create()),
+		_slot("tip", 3, 0, "", null),
 	])
 	var events := WandEvaluator.evaluate_chains(
 			WandEvaluator.charged_chains(wand, _charged(["ha1", "vn", "ha2", "em"])))

@@ -77,7 +77,7 @@ A wand holds between 2 (starter) and ~10 (end game) spell slots arranged as a **
 
 **Wand Tip**
 The tip is the sink of the graph and holds a tip spell that defines the hit pattern on the board. Examples:
-- Single field
+- Single field (the default: an empty tip slot)
 - Two horizontal
 - Three vertical
 - Area patterns
@@ -273,7 +273,7 @@ All three mages share a single mana pool that persists between battles.
 - [x] Wand generator: randomised column layout, guaranteed single tip, all slots connected
 - [x] Starter wands (`StarterWands`): a new run offers 4 different crude rods (Ember, Bone, Venom, Spark, Ward); each fits the starting allowance of 3 and at least 3 of the 4 deal damage
 - [x] Body spells: Ember (fire), Frost (water), Venom (poison), Amplify (amplify), Shield (no dmg)
-- [x] Tip spells: Single (1 cell), Line (3 vertical), Pierce (3 horizontal), Bomb (3×3 area)
+- [x] Tip spells: Line (3 vertical), Pierce (3 horizontal), Bomb (3×3 area), Bolts (8 directions)
 - [x] Bomb has a hand-drawn icon; other spells show element-tinted abbreviation
 - [x] Spell damage: each slot contributes damage summed at fire time
 - [x] Two-pass wand evaluation: alchemy fusion pass (catalyst + two projectiles → lookup) then modifier application pass
@@ -283,7 +283,7 @@ All three mages share a single mana pool that persists between battles.
 - [x] Multi-cast: consecutive identical spells merge into one projectile scaling quadratically (`damage × count²`, e.g. 5× Bone = 100)
 - [x] Charged chains: spells only stack along a `next_id` chain — parallel slots fire separately; an uncharged slot ends a chain; when charged branches merge, each branch fires the shared segment as part of its own chain
 - [x] Bone kill refund returns the zap's mana to the shared pool; the mage's spend allowance stays used
-- [x] Tipless wands fire as a single-cell hit
+- [x] Default tip: an empty tip slot fires a single-cell hit and, like any tip, must be charged first (1 mana); there is no separate Single spell
 - [x] Modifiers cost no mana: they are always charged, always active in their chain and never break it
 - [x] Sunder (modifier): the next spell strips 2 armor per damage point; damage left after the armor breaks hits shield/HP normally (Troll drop)
 - [x] Harmony (modifier): fuses every spell after it in its chain into one blast — 2 damage per different spell plus each different spell's single-cast damage and effects; duplicates add nothing; modifiers before and after it apply to the blast (Treant drop)

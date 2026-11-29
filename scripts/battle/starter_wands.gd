@@ -1,6 +1,6 @@
 class_name StarterWands
 
-# Crude hand-built starter wands: a straight chain of body spells into a Single tip.
+# Crude hand-built starter wands: a straight chain of body spells into the default tip.
 # Each fits the starting mana allowance, and at most one of them deals no damage,
 # so any offer of 4 holds at least 3 damage wands.
 
@@ -41,9 +41,7 @@ static func build(body: Array) -> WandData:
 		var slot := SpellSlotData.new("s%d_0" % i, i, 0, next_id)
 		slot.spell = _spell(body[i])
 		slots.append(slot)
-	var tip := SpellSlotData.new("tip", body.size(), 0)
-	tip.spell = SpellSingle.create()
-	slots.append(tip)
+	slots.append(SpellSlotData.new("tip", body.size(), 0))  # default tip: single cell, 1 mana
 	return WandData.new(slots)
 
 

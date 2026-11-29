@@ -54,36 +54,36 @@ func _hp(state: BattleState, id: String) -> int:
 # --- has_line_of_sight ---
 
 func test_front_column_always_visible() -> void:
-	var setup := _make_setup(SpellSingle.create(), [_goblin("g1")], [Vector2i(0, 0)])
+	var setup := _make_setup(null, [_goblin("g1")], [Vector2i(0, 0)])
 	assert_true(setup.has_line_of_sight(Vector2i(0, 0), _make_state(setup)))
 
 
 func test_enemy_blocks_enemy_behind_it() -> void:
-	var setup := _make_setup(SpellSingle.create(),
+	var setup := _make_setup(null,
 			[_goblin("front"), _goblin("back")], [Vector2i(0, 1), Vector2i(2, 1)])
 	assert_false(setup.has_line_of_sight(Vector2i(2, 1), _make_state(setup)))
 
 
 func test_enemy_in_other_row_does_not_block() -> void:
-	var setup := _make_setup(SpellSingle.create(),
+	var setup := _make_setup(null,
 			[_goblin("front"), _goblin("back")], [Vector2i(0, 0), Vector2i(2, 1)])
 	assert_true(setup.has_line_of_sight(Vector2i(2, 1), _make_state(setup)))
 
 
 func test_blocking_obstacle_blocks() -> void:
-	var setup := _make_setup(SpellSingle.create(),
+	var setup := _make_setup(null,
 			[_goblin("g1")], [Vector2i(2, 0)], [Stone.new()], [Vector2i(1, 0)])
 	assert_false(setup.has_line_of_sight(Vector2i(2, 0), _make_state(setup)))
 
 
 func test_non_blocking_obstacle_does_not_block() -> void:
-	var setup := _make_setup(SpellSingle.create(),
+	var setup := _make_setup(null,
 			[_goblin("g1")], [Vector2i(2, 0)], [Pyre.new()], [Vector2i(1, 0)])
 	assert_true(setup.has_line_of_sight(Vector2i(2, 0), _make_state(setup)))
 
 
 func test_destroyed_obstacle_does_not_block() -> void:
-	var setup := _make_setup(SpellSingle.create(),
+	var setup := _make_setup(null,
 			[_goblin("g1")], [Vector2i(2, 0)], [Stone.new()], [Vector2i(1, 0)])
 	var state := _make_state(setup)
 	state.obstacles.erase("stone")
@@ -91,17 +91,17 @@ func test_destroyed_obstacle_does_not_block() -> void:
 
 
 func test_empty_cell_behind_blocker_is_blocked() -> void:
-	var setup := _make_setup(SpellSingle.create(), [_goblin("g1")], [Vector2i(0, 0)])
+	var setup := _make_setup(null, [_goblin("g1")], [Vector2i(0, 0)])
 	assert_false(setup.has_line_of_sight(Vector2i(3, 0), _make_state(setup)))
 
 
 func test_wide_enemy_does_not_block_its_own_back_cell() -> void:
-	var setup := _make_setup(SpellSingle.create(), [_goblin("ogre", Vector2i(2, 1))], [Vector2i(0, 0)])
+	var setup := _make_setup(null, [_goblin("ogre", Vector2i(2, 1))], [Vector2i(0, 0)])
 	assert_true(setup.has_line_of_sight(Vector2i(1, 0), _make_state(setup)))
 
 
 func test_tall_enemy_partially_covered_is_hittable_in_open_row() -> void:
-	var setup := _make_setup(SpellSingle.create(),
+	var setup := _make_setup(null,
 			[_goblin("ogre", Vector2i(1, 2))], [Vector2i(2, 0)], [Stone.new()], [Vector2i(1, 0)])
 	var state := _make_state(setup)
 	assert_false(setup.has_line_of_sight(Vector2i(2, 0), state))
@@ -111,7 +111,7 @@ func test_tall_enemy_partially_covered_is_hittable_in_open_row() -> void:
 # --- zap ---
 
 func test_zap_at_blocked_cell_does_nothing() -> void:
-	var setup := _make_setup(SpellSingle.create(),
+	var setup := _make_setup(null,
 			[_goblin("g1")], [Vector2i(2, 0)], [Stone.new()], [Vector2i(1, 0)])
 	var result := ActionZapWand.new(0, Vector2i(2, 0)).apply(_make_state(setup), setup)
 	assert_eq(_hp(result.state, "g1"), 20)

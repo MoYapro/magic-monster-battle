@@ -11,7 +11,7 @@ func _make_setup(
 	var body := SpellSlotData.new("s0_0", 0, 0, "tip")
 	body.spell = body_spell
 	var tip := SpellSlotData.new("tip", 1, 0)
-	tip.spell = SpellSingle.create()
+	tip.spell = null
 	var wand := WandData.new([body, tip])
 	var mage := MageData.new("Mage", 30)
 	return BattleSetup.new(enemies, enemy_positions, [mage], [wand], 10, obstacles, obstacle_positions)

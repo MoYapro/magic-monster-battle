@@ -7,7 +7,7 @@ const LETTERS := {
 	"amplify": "A", "bomb": "BL", "bone": "BN", "corrupted": "C", "detonate": "DT",
 	"distillation": "DS", "ember": "E", "fire_catalyst": "FR", "force_push": "FP", "frost": "FS",
 	"conductor": "G", "harmony": "H", "lightning": "LG", "line": "LN", "pierce": "P",
-	"reactive": "R", "scorch_mark": "SM", "sunder": "SH", "shield": "SL", "single": "SN",
+	"reactive": "R", "scorch_mark": "SM", "sunder": "SH", "shield": "SL",
 	"splash": "SP", "toxin_edge": "T", "venom": "V",
 }
 const BOLT_LETTERS := "BT"

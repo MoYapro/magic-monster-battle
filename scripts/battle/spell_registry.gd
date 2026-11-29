@@ -33,7 +33,6 @@ static func all_body_spells() -> Array[SpellData]:
 
 static func all_tip_spells() -> Array[SpellData]:
 	return [
-		SpellSingle.create(),
 		SpellLine.create(),
 		SpellPierce.create(),
 		SpellBomb.create(),

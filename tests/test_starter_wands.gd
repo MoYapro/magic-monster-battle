@@ -10,8 +10,7 @@ func _rng(seed: int) -> RandomNumberGenerator:
 func _full_cost(wand: WandData) -> int:
 	var cost := 0
 	for slot: SpellSlotData in wand.slots:
-		if slot.spell != null:
-			cost += slot.spell.mana_cost
+		cost += slot.mana_cost()
 	return cost
 
 
@@ -33,9 +32,9 @@ func test_every_starter_fires_within_the_starting_allowance() -> void:
 		assert_lte(_full_cost(wand), RunProgress.STARTER_MANA_ALLOWANCE)
 
 
-func test_every_starter_has_a_single_tip() -> void:
+func test_every_starter_uses_the_default_tip() -> void:
 	for wand: WandData in StarterWands.all():
-		assert_eq(wand.get_tip_slot().spell.spell_id, SpellSingle.create().spell_id)
+		assert_null(wand.get_tip_slot().spell)
 
 
 func test_offer_has_the_requested_count_of_different_wands() -> void:

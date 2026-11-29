@@ -52,10 +52,10 @@ static func tip_click(state: BattleState, setup: BattleSetup, mage_index: int) -
 	if is_mage_dead(state, mage_index):
 		return TipClick.NONE
 	var tip := setup.wands[mage_index].get_tip_slot()
-	if tip == null or tip.spell == null:
+	if tip == null:
 		return TipClick.TARGET
 	var ms := state.mages[mage_index] as MageState
-	if ms.slot_charges.get(tip.id, 0) < tip.spell.mana_cost:
+	if ms.slot_charges.get(tip.id, 0) < tip.mana_cost():
 		return TipClick.ADD_MANA
 	if ms.mana_spent < setup.mages[mage_index].mana_allowance:
 		return TipClick.TARGET

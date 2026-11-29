@@ -1,7 +1,7 @@
 extends Control
 ## Shows every Ember UI component and draw primitive for visual review (not part of the game flow).
 
-const SPELL_IDS := ["ember", "frost", "venom", "amplify", "fire_catalyst", "single", "bolt_ne", "bomb"]
+const SPELL_IDS := ["ember", "frost", "venom", "amplify", "fire_catalyst", "bolt_ne", "bomb"]
 
 
 func _ready() -> void:

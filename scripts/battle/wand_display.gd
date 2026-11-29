@@ -156,10 +156,12 @@ func _draw_edges() -> void:
 
 func _draw_slot(slot: SpellSlotData) -> void:
 	var c := _socket_center(slot)
+	var charges: int = _charges.get(slot.id, 0)
 	if slot.spell == null:
 		EmberDraw.empty_socket(self, c, SOCKET_R, slot.is_tip)
+		if slot.is_tip:
+			EmberDraw.cost_pips(self, c + Vector2(0, SOCKET_R + 7.0), slot.mana_cost(), charges)
 		return
-	var charges: int = _charges.get(slot.id, 0)
 	var active := slot.spell.mana_cost > 0 and charges >= slot.spell.mana_cost
 	EmberDraw.spell_socket(self, slot.spell, c, SOCKET_R, charges, slot.is_tip, active)
 	if _webbed.has(slot.id):

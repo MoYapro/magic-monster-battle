@@ -91,3 +91,34 @@ func test_all_modifiers_cost_no_mana() -> void:
 	for spell: SpellData in SpellRegistry.all_body_spells():
 		if spell.spell_type == "modifier":
 			assert_eq(spell.mana_cost, 0, spell.display_name)
+
+
+func _setup_with_empty_tip() -> BattleSetup:
+	var body := SpellSlotData.new("s0", 0, 0, "tip")
+	var tip := SpellSlotData.new("tip", 1, 0)
+	var mages: Array[MageData] = [MageData.new("Mage", 30)]
+	var wands: Array[WandData] = [WandData.new([body, tip])]
+	return BattleSetup.new([] as Array[EnemyData], [] as Array[Vector2i], mages, wands, 10)
+
+
+func test_empty_tip_takes_one_mana() -> void:
+	var setup := _setup_with_empty_tip()
+	var state := ActionAddMana.new(0, "tip").apply(_make_state(), setup).state
+	state = ActionAddMana.new(0, "tip").apply(state, setup).state
+	assert_eq((state.mages[0] as MageState).slot_charges.get("tip", 0), 1)
+	assert_eq(state.mana, 9)
+
+
+func test_empty_body_slot_takes_no_mana() -> void:
+	var setup := _setup_with_empty_tip()
+	var state := ActionAddMana.new(0, "s0").apply(_make_state(), setup).state
+	assert_eq(state.mana, 10)
+
+
+func test_slot_cost_defaults() -> void:
+	var tip := SpellSlotData.new("tip", 1, 0)
+	var body := SpellSlotData.new("s0", 0, 0, "tip")
+	assert_eq(tip.mana_cost(), 1)
+	assert_eq(body.mana_cost(), 0)
+	tip.spell = SpellBomb.create()
+	assert_eq(tip.mana_cost(), 3)

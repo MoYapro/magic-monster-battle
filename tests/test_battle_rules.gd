@@ -142,9 +142,17 @@ func test_tip_click_dead_mage_does_nothing() -> void:
 	assert_eq(BattleRules.tip_click(_state([0, 30]), setup, 0), BattleRules.TipClick.NONE)
 
 
-func test_tip_click_tipless_wand_targets() -> void:
+func test_tip_click_uncharged_empty_tip_adds_mana() -> void:
 	var setup := _setup_with([] as Array[EnemyData], null)
-	assert_eq(BattleRules.tip_click(_state(), setup, 0), BattleRules.TipClick.TARGET)
+	assert_eq(BattleRules.tip_click(_state(), setup, 0), BattleRules.TipClick.ADD_MANA)
+
+
+func test_tip_click_empty_tip_charged_with_one_mana_targets() -> void:
+	var setup := _setup_with([] as Array[EnemyData], null)
+	var s := _state()
+	(s.mages[0] as MageState).slot_charges["tip"] = 1
+	(s.mages[0] as MageState).mana_spent = 1
+	assert_eq(BattleRules.tip_click(s, setup, 0), BattleRules.TipClick.TARGET)
 
 
 func test_tip_click_wand_without_tip_slot_targets() -> void:

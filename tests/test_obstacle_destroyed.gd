@@ -14,7 +14,7 @@ class RecordingObstacle extends ObstacleData:
 func _make_setup(body: Array[SpellSlotData], enemy_pos: Vector2i,
 		obstacle: ObstacleData, obstacle_pos: Vector2i) -> BattleSetup:
 	var tip := SpellSlotData.new("tip", 9, 0)
-	tip.spell = SpellSingle.create()
+	tip.spell = null
 	var slots: Array[SpellSlotData] = body.duplicate()
 	slots.append(tip)
 	var enemies: Array[EnemyData] = [EnemyData.new("e1", "Target", 50, Vector2i(1, 1), Color.RED)]
