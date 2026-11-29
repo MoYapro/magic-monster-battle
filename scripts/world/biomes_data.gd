@@ -134,6 +134,7 @@ static func _build() -> Array[BiomeData]:
 	tundra.boss = PaleThane
 	forest.boss = ThornStag
 	swamp.boss = PlagueToad
+	mountain.boss = TollKing
 
 	# --- Obstacle pools ---
 	desert.obstacle_pool         = [Stone, Boulder, Barrel, Cactus, SandDune, Obelisk, FossilizedBone]

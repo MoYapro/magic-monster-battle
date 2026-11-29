@@ -54,6 +54,11 @@ func starting_mobs(_rng: RandomNumberGenerator) -> Array[EnemyData]:
 	return []
 
 
+## Monsters at fixed cells, placed right after the fixed obstacles: [[EnemyData, Vector2i], ...].
+func fixed_mobs(_rng: RandomNumberGenerator) -> Array:
+	return []
+
+
 ## Obstacles at fixed cells, placed before anything else: [[ObstacleData, Vector2i], ...]; ids must be unique.
 func fixed_obstacles(_rng: RandomNumberGenerator) -> Array:
 	return []

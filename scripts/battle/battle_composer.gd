@@ -54,10 +54,14 @@ static func compose_boss(biome: BiomeData, rng: RandomNumberGenerator) -> Dictio
 		obstacles.append(pair[0])
 		obstacle_positions.append(pair[1])
 		_occupy(occupied, pair[1], (pair[0] as ObstacleData).grid_size)
-	var extra := _select_obstacles(biome.obstacle_pool, rng, boss.random_obstacle_count())
-	_append_placed(extra, _place_items(extra, rng, occupied), obstacles, obstacle_positions)
 	var enemies: Array[EnemyData] = [boss]
 	var positions: Array[Vector2i] = [boss.boss_position()]
+	for pair: Array in boss.fixed_mobs(rng):
+		enemies.append(pair[0])
+		positions.append(pair[1])
+		_occupy(occupied, pair[1], (pair[0] as EnemyData).grid_size)
+	var extra := _select_obstacles(biome.obstacle_pool, rng, boss.random_obstacle_count())
+	_append_placed(extra, _place_items(extra, rng, occupied), obstacles, obstacle_positions)
 	var mobs := boss.starting_mobs(rng)
 	_append_placed(mobs, _place_items(mobs, rng, occupied), enemies, positions)
 	return {"enemies": enemies, "positions": positions,
