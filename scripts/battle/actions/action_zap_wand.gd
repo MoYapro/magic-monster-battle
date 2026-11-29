@@ -1,5 +1,7 @@
 class_name ActionZapWand extends BattleAction
 
+enum Hit { KILLED, BLOCKED, LANDED }  # BLOCKED: a shield soaked the whole hit, so no on-hit effects
+
 var mage_index: int
 var target_cell: Vector2i
 var target_mage_index: int = -1  # >= 0 when targeting a mage instead of an enemy cell
@@ -197,23 +199,22 @@ func _apply_damage_to_enemy(
 	var corruption_bonus := _consume_status_stacks(state, eid) if ev.corrupted else 0
 	var reactive_result := _resolve_reactive(state, eid, ev) if ev.reactive else {"bonus": 0, "effects": ev.on_hit_effects}
 	var total := (ev.total_damage + corruption_bonus + reactive_result.get("bonus", 0) as int) * amp
-	if _deal_spell_damage(state, setup, eid, ev, total):
+	if _deal_spell_damage(state, setup, eid, ev, total) == Hit.LANDED:
 		var effects: Array[Dictionary] = reactive_result.get("effects", ev.on_hit_effects)
 		_apply_on_hit_effects(state, setup, eid, effects, total, push_dir)
 
 
-# Armor, shield, HP and kill handling; returns true when the enemy survives.
+# Armor, shield, HP and kill handling.
 func _deal_spell_damage(
-		state: BattleState, setup: BattleSetup, eid: String, ev: CastEvent, damage: int) -> bool:
+		state: BattleState, setup: BattleSetup, eid: String, ev: CastEvent, damage: int) -> Hit:
 	var es := state.enemies[eid] as EnemyState
 	var remaining := _absorb_armor(es, damage, 2 if ev.sunder else 1)
-	remaining = es.combatant.absorb_shield(remaining)
-	es.combatant.hp -= remaining
+	var landed := es.combatant.take_hit(remaining)
 	if es.combatant.hp > 0:
-		return true
+		return Hit.LANDED if landed else Hit.BLOCKED
 	state.kill_enemy(eid, setup)
 	_apply_on_kill_effects(state, setup, ev)
-	return false
+	return Hit.KILLED
 
 
 # ×2 per distinct amplified status the target currently carries.
@@ -411,12 +412,8 @@ func _apply_projectile_to_mage(
 		var ms := state.mages[idx] as MageState
 		if not ms.combatant.is_alive():
 			continue
-		var remaining := ev.total_damage
-		if remaining > 0:
-			remaining = ms.combatant.absorb_shield(remaining)
-		if remaining > 0:
-			ms.combatant.hp = max(0, ms.combatant.hp - remaining)
-		if ms.combatant.hp > 0:
+		var landed := ms.combatant.take_hit(ev.total_damage)
+		if landed and ms.combatant.hp > 0:
 			_apply_on_hit_effects_to_mage(state, idx, ev.on_hit_effects, ev.total_damage)
 
 
