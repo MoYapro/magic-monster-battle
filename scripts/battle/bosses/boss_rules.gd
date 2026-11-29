@@ -66,7 +66,7 @@ static func unique_id(setup: BattleSetup, prefix: String) -> String:
 static func spawn_enemy(setup: BattleSetup, state: BattleState, enemy: EnemyData, pos: Vector2i) -> void:
 	setup.spawn_enemy(enemy, pos)
 	var es := EnemyState.new()
-	es.combatant.hp = enemy.max_hp
+	es.combatant.hp = enemy.initial_hp()
 	es.position = pos
 	for t: MonsterTraitData in enemy.traits:
 		if t is MonsterTraitArmor:
@@ -146,7 +146,7 @@ static func revive(setup: BattleSetup, state: BattleState, enemy_id: String, rng
 			return false
 		pos = cells[rng.randi_range(0, cells.size() - 1)]
 	var es := EnemyState.new()
-	es.combatant.hp = enemy.max_hp
+	es.combatant.hp = enemy.initial_hp()
 	es.position = pos
 	state.enemies[enemy_id] = es
 	state.dead_enemies.erase(enemy_id)
@@ -159,3 +159,17 @@ static func dead_of(setup: BattleSetup, state: BattleState, cls: Variant) -> Arr
 		if is_instance_of(enemy, cls) and state.dead_enemies.has(enemy.id) and not state.enemies.has(enemy.id):
 			out.append(enemy)
 	return out
+
+
+## The state the UI shows for a monster: a mirage shows the HP, armor, shield and statuses of the
+## monster it mirrors, but keeps its own intent and position.
+static func shown_state(state: BattleState, enemy: EnemyData) -> EnemyState:
+	var own := state.enemies.get(enemy.id) as EnemyState
+	if own == null or enemy.mirror_of == "" or not state.enemies.has(enemy.mirror_of):
+		return own
+	var shown := (state.enemies[enemy.mirror_of] as EnemyState).duplicate()
+	shown.intent = own.intent
+	shown.position = own.position
+	shown.combatant.statuses.assign(shown.combatant.statuses.filter(
+			func(s: StatusData) -> bool: return not (s is StatusUntargetable)))
+	return shown

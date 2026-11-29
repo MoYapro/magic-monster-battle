@@ -56,32 +56,43 @@ func test_doubles_deal_no_damage() -> void:
 	assert_eq((result.mages[0] as MageState).combatant.hp, 30)
 
 
-func test_doubles_mirror_the_sultan_each_round() -> void:
+func test_double_really_has_one_hp_but_shows_the_sultans() -> void:
 	var setup := _with_double()
 	var state := F.state(setup)
 	F.set_hp(state, SULTAN, 600)
-	MirageDouble.mirror_all(state, setup, SULTAN)
-	assert_eq(F.hp(state, "mirage_double_1"), 600)
+	state.add_enemy_status(SULTAN, StatusPoison.new(4))
+	assert_eq(F.hp(state, "mirage_double_1"), 1)
+	var shown := BossRules.shown_state(state, setup.enemies[1])
+	assert_eq(shown.combatant.hp, 600)
+	assert_eq(shown.combatant.statuses.size(), 1)
+	assert_eq(shown.position, F.es(state, "mirage_double_1").position)
 
 
-func test_new_doubles_appear_every_two_rounds_up_to_three() -> void:
-	var setup := F.boss_only(MirageSultan.new())
+func test_sultan_shows_his_own_state() -> void:
+	var setup := _with_double()
 	var state := F.state(setup)
-	state.round = 3
-	setup.enemies[0].on_round_start(state, setup, F.rng())
-	var count := F.count_living(setup, state, MirageDouble)
-	assert_between(count, 2, 3)
-	state.round = 5
-	setup.enemies[0].on_round_start(state, setup, F.rng(2))
-	assert_eq(F.count_living(setup, state, MirageDouble), 3)
+	assert_eq(BossRules.shown_state(state, setup.enemies[0]), F.es(state, SULTAN))
 
 
-func test_no_doubles_on_even_rounds() -> void:
+func test_poison_tick_dispels_a_double() -> void:
+	var setup := _with_double()
+	var state := F.state(setup)
+	state.add_enemy_status("mirage_double_1", StatusPoison.new(2))
+	F.es(state, SULTAN).intent = {}
+	var result := ActionEndTurn.new(1).apply(state, setup).state
+	assert_false(result.enemies.has("mirage_double_1"))
+
+
+func test_new_doubles_appear_only_when_none_are_left() -> void:
 	var setup := F.boss_only(MirageSultan.new())
 	var state := F.state(setup)
 	state.round = 2
 	setup.enemies[0].on_round_start(state, setup, F.rng())
-	assert_eq(F.count_living(setup, state, MirageDouble), 0)
+	var count := F.count_living(setup, state, MirageDouble)
+	assert_between(count, 2, 3)
+	state.round = 3
+	setup.enemies[0].on_round_start(state, setup, F.rng(2))
+	assert_eq(F.count_living(setup, state, MirageDouble), count)
 
 
 func test_phase_two_dispels_doubles() -> void:

@@ -1,25 +1,24 @@
 class_name MirageSultan extends BossData
 
-# Desert boss. Phase 1 "Shimmer": mirage doubles appear around him, more every 2 rounds.
+# Desert boss. Phase 1 "Shimmer": mirage doubles appear around him whenever none are left.
 # Phase 2 "Sandstorm & Burrow": the doubles fade, he burrows every other round and
 # blinds one mage each round.
 
 const NAME := "The Mirage Sultan"
+const BOSS_ID := "mirage_sultan_1"
 const DESCRIPTION := "The scorpion king of the dunes. Heat-haze copies of him shimmer across the sand; " \
 		+ "only one of them stings."
 const COLOR := Color(0.78, 0.60, 0.25)
 const VENOM := 4
 const DOUBLES_PER_WAVE_MIN := 2
 const DOUBLES_PER_WAVE_MAX := 3
-const MAX_DOUBLES := 3
-const DOUBLE_WAVE_EVERY := 2  # rounds
 const PHASE_1_ACTIONS := [0, 1]
 const PHASE_2_ACTIONS := [0, 2]
 const NEAR := 2               # doubles appear within this many cells of him
 
 
 func _init() -> void:
-	super("mirage_sultan_1", NAME, 700, Vector2i(2, 2), COLOR)
+	super(BOSS_ID, NAME, 700, Vector2i(2, 2), COLOR)
 	description = DESCRIPTION
 	main_role = MonsterRole.Type.ARTILLERY
 	difficulty_rating = 90
@@ -64,9 +63,8 @@ func on_phase_change(state: BattleState, setup: BattleSetup, phase: int, _rng: R
 func on_round_start(state: BattleState, setup: BattleSetup, rng: RandomNumberGenerator) -> void:
 	var es := state.enemies[id] as EnemyState
 	if es.phase == 1:
-		if state.round % DOUBLE_WAVE_EVERY == 1:
+		if BossRules.living_of(setup, state, MirageDouble).is_empty():
 			_spawn_doubles(state, setup, rng)
-		MirageDouble.mirror_all(state, setup, id)
 		return
 	if state.round % 2 == 0:
 		state.add_enemy_status(id, StatusUntargetable.new(1, "BURROWED"))
@@ -74,9 +72,8 @@ func on_round_start(state: BattleState, setup: BattleSetup, rng: RandomNumberGen
 
 
 func _spawn_doubles(state: BattleState, setup: BattleSetup, rng: RandomNumberGenerator) -> void:
-	var alive := BossRules.living_of(setup, state, MirageDouble).size()
 	var wave := rng.randi_range(DOUBLES_PER_WAVE_MIN, DOUBLES_PER_WAVE_MAX)
-	for _i in mini(wave, MAX_DOUBLES - alive):
+	for _i in wave:
 		var near := near_cells(setup.get_enemy_pos(setup.enemies.find(self), state))
 		if not BossRules.spawn_enemy_anywhere(setup, state, MirageDouble.new(), "mirage_double", rng, near):
 			BossRules.spawn_enemy_anywhere(setup, state, MirageDouble.new(), "mirage_double", rng)

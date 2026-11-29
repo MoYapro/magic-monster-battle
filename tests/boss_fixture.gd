@@ -29,7 +29,7 @@ static func state(p_setup: BattleSetup) -> BattleState:
 	var s := BattleState.new()
 	for e: EnemyData in p_setup.enemies:
 		var es := EnemyState.new()
-		es.combatant.hp = e.max_hp
+		es.combatant.hp = e.initial_hp()
 		for t: MonsterTraitData in e.traits:
 			if t is MonsterTraitArmor:
 				es.armor = (t as MonsterTraitArmor).armor_amount

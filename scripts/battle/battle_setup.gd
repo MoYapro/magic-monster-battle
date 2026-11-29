@@ -50,7 +50,7 @@ func make_initial_state() -> BattleState:
 func _fill_monsters(state: BattleState) -> void:
 	for enemy: EnemyData in enemies:
 		var es := EnemyState.new()
-		es.combatant.hp = enemy.max_hp
+		es.combatant.hp = enemy.initial_hp()
 		for t: MonsterTraitData in enemy.traits:
 			if t is MonsterTraitArmor:
 				es.armor = (t as MonsterTraitArmor).armor_amount

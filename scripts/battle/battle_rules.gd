@@ -75,7 +75,7 @@ static func sync_current_hp(state: BattleState, setup: BattleSetup) -> void:
 		setup.mages[i].current_hp = (state.mages[i] as MageState).combatant.hp
 	for enemy: EnemyData in setup.enemies:
 		if state.enemies.has(enemy.id):
-			enemy.current_hp = (state.enemies[enemy.id] as EnemyState).combatant.hp
+			enemy.current_hp = BossRules.shown_state(state, enemy).combatant.hp
 
 
 static func occupied_cells(positions: Array[Vector2i], sizes: Array[Vector2i]) -> Dictionary:

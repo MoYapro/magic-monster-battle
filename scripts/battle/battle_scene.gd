@@ -102,7 +102,7 @@ func _open_details_at(pos: Vector2) -> void:
 
 
 func _open_monster_details(enemy: EnemyData) -> void:
-	var es := _current_state.enemies[enemy.id] as EnemyState
+	var es := BossRules.shown_state(_current_state, enemy)
 	var modal := ModalLayer.new()
 	add_child(modal)
 	var panel := MonsterDetails.new()
@@ -394,7 +394,7 @@ func _refresh_enemy_grid(state: BattleState) -> void:
 		var enemy := _setup.enemies[i]
 		if not state.enemies.has(enemy.id):
 			continue
-		var es := state.enemies[enemy.id] as EnemyState
+		var es := BossRules.shown_state(state, enemy)
 		enemy_grid.place_enemy(enemy, _setup.get_enemy_pos(i, state))
 		if not es.intent.is_empty():
 			intents[enemy.id] = es.intent
