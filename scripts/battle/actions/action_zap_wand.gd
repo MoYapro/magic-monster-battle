@@ -6,7 +6,8 @@ var mage_index: int
 var target_cell: Vector2i
 var target_mage_index: int = -1  # >= 0 when targeting a mage instead of an enemy cell
 var target_wand_index: int = -1  # >= 0 when targeting a mage's wand (only its slot blockers react)
-var rng_seed: int = randi()  # for random parts of a zap (boss phase changes)
+var rng_seed: int = randi()  # for random parts of a zap (blind aim, boss phase changes)
+var _aim_cell: Vector2i  # target_cell, unless a blind caster's shot drifted
 var _refunded := false
 
 
@@ -37,6 +38,9 @@ func apply(state: BattleState, setup: BattleSetup) -> ActionResult:
 	if ms.mana_spent > setup.mages[mage_index].mana_allowance:
 		result.state = new_state
 		return result
+	var rng := RandomNumberGenerator.new()
+	rng.seed = rng_seed
+	_aim_cell = blind_drift(target_cell, rng) if _is_blind(ms) and _targets_grid() else target_cell
 	var wand := setup.wands[mage_index]
 	var pattern := _get_hit_pattern(wand, new_state)
 	var zap_mana_cost := _sum_slot_charges(wand, new_state)
@@ -59,13 +63,21 @@ func apply(state: BattleState, setup: BattleSetup) -> ActionResult:
 			CastEvent.Type.FIZZLE:
 				pass
 	result.cast_events = cast_events
-	var rng := RandomNumberGenerator.new()
-	rng.seed = rng_seed
 	BossRules.update_phases(new_state, setup, rng)
 	for slot: SpellSlotData in wand.slots:
 		(new_state.mages[mage_index] as MageState).slot_charges.erase(slot.id)
 	result.state = new_state
 	return result
+
+
+static func _is_blind(ms: MageState) -> bool:
+	return ms.combatant.statuses.any(func(s: StatusData) -> bool: return s is StatusBlind)
+
+
+# A blinded mage's shot lands on a random in-bounds cell around the clicked one.
+static func blind_drift(cell: Vector2i, rng: RandomNumberGenerator) -> Vector2i:
+	var around := EnemyGrid.get_surrounding_cells(cell, Vector2i.ONE)
+	return cell if around.is_empty() else around[rng.randi_range(0, around.size() - 1)]
 
 
 func _get_hit_pattern(wand: WandData, state: BattleState) -> Array[Vector2i]:
@@ -117,9 +129,9 @@ func _apply_projectile(
 	var hit_ids: Dictionary = {}
 	var hit_cells: Array[Vector2i] = []
 	if ev.corrupted and pattern.size() > 1:
-		hit_cells.append(target_cell)
+		hit_cells.append(_aim_cell)
 	else:
-		hit_cells = EnemyGrid.get_hit_cells(target_cell, pattern)
+		hit_cells = EnemyGrid.get_hit_cells(_aim_cell, pattern)
 	for cell: Vector2i in hit_cells:
 		var eid: String = setup.get_hittable_occupant_at(cell, state)
 		if eid.is_empty() or hit_ids.has(eid):
@@ -224,6 +236,8 @@ func _apply_damage_to_enemy(
 func _deal_spell_damage(
 		state: BattleState, setup: BattleSetup, eid: String, ev: CastEvent, damage: int) -> Hit:
 	var es := state.enemies[eid] as EnemyState
+	if _dispel_illusion(state, setup, eid, damage):
+		return Hit.KILLED
 	var remaining := _absorb_armor(es, damage, 2 if ev.sunder else 1)
 	var landed := es.combatant.take_hit(remaining)
 	if es.combatant.hp > 0:
@@ -231,6 +245,15 @@ func _deal_spell_damage(
 	state.kill_enemy(eid, setup)
 	_apply_on_kill_effects(state, setup, ev)
 	return Hit.KILLED
+
+
+# Illusions vanish at the first point of damage.
+func _dispel_illusion(state: BattleState, setup: BattleSetup, eid: String, damage: int) -> bool:
+	var enemy := setup.get_enemy(eid)
+	if enemy == null or not enemy.is_illusion or damage <= 0:
+		return false
+	state.kill_enemy(eid, setup)
+	return true
 
 
 # ×2 per distinct amplified status the target currently carries.
@@ -306,7 +329,7 @@ func _apply_bounces(
 			if not _try_consume_block(state, enemy.id):
 				_apply_damage_to_enemy(state, setup, enemy.id, ev, push_dir)
 		return
-	var last_pos := target_cell
+	var last_pos := _aim_cell
 	for _bounce in range(ev.bounces):
 		var candidates: Array[String] = []
 		for enemy: EnemyData in setup.enemies:
@@ -529,6 +552,8 @@ func _push_occupant(
 
 func _deal_collision_damage(state: BattleState, setup: BattleSetup, target_id: String, damage: int) -> void:
 	if state.enemies.has(target_id):
+		if _dispel_illusion(state, setup, target_id, damage):
+			return
 		var es := state.enemies[target_id] as EnemyState
 		var remaining := es.combatant.absorb_shield(damage)
 		es.combatant.hp -= remaining

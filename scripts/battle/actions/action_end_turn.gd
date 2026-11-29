@@ -23,7 +23,7 @@ func apply(state: BattleState, setup: BattleSetup) -> ActionResult:
 		if enemy_state == null or enemy_state.intent.is_empty():
 			continue
 		var enemy := setup.get_enemy(enemy_id)
-		if enemy == null or enemy.action_pool.is_empty():
+		if enemy == null or enemy.action_pool.is_empty() or enemy.is_illusion:
 			continue
 		if enemy_state.combatant.statuses.any(func(s: StatusData) -> bool: return s.blocks_action()):
 			continue
