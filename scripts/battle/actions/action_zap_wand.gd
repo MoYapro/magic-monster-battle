@@ -227,7 +227,7 @@ func _apply_damage_to_enemy(
 	var total := (ev.total_damage + corruption_bonus + reactive_result.get("bonus", 0) as int) * amp
 	if StatusCleanse.is_fire(ev.spell) and MonsterTraitFireImmunity.is_immune(setup.get_enemy(eid)):
 		total = 0
-	ev.hit_damage = maxi(ev.hit_damage, total)
+	ev.add_hit(eid, total)
 	if _deal_spell_damage(state, setup, eid, ev, total) == Hit.LANDED:
 		var effects: Array[Dictionary] = reactive_result.get("effects", ev.on_hit_effects)
 		_apply_on_hit_effects(state, setup, eid, effects, total, push_dir)
@@ -300,6 +300,7 @@ func _splash_occupant(
 		if os.combatant.hp <= 0:
 			state.destroy_obstacle(eid, setup, ev)
 	elif state.enemies.has(eid) and not _try_consume_block(state, eid):
+		ev.add_hit(eid, damage)
 		_deal_spell_damage(state, setup, eid, ev, damage)
 
 

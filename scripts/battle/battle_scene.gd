@@ -556,6 +556,13 @@ func _draw() -> void:
 		draw_line(tip - dir * 10.0 - perp * 6.0, tip, color, 2.5, true)
 
 
+## Where a damage number for `enemy_id` floats, in global coordinates; Vector2.INF if unknown.
+func _enemy_float_pos(enemy_id: String) -> Vector2:
+	if not _setup.enemies.any(func(e: EnemyData) -> bool: return e.id == enemy_id):
+		return Vector2.INF
+	return to_global(_get_enemy_scene_center(enemy_id))
+
+
 func _get_enemy_scene_center(enemy_id: String) -> Vector2:
 	for i in _setup.enemies.size():
 		if _setup.enemies[i].id == enemy_id:
@@ -726,7 +733,7 @@ func _fire_at_cell(cell: Vector2i) -> void:
 	var mage_index := _wand_displays.find(_targeting_wand)
 	var result := _history.push(ActionZapWand.new(mage_index, cell))
 	if not result.cast_events.is_empty():
-		_floating_damage.spawn_events(result.cast_events, get_global_mouse_position())
+		_floating_damage.spawn_events(result.cast_events, get_global_mouse_position(), _enemy_float_pos)
 	_apply_state(result.state)
 
 
@@ -734,7 +741,7 @@ func _fire_at_mage(target_mage_index: int) -> void:
 	var mage_index := _wand_displays.find(_targeting_wand)
 	var result := _history.push(ActionZapWand.new(mage_index, Vector2i(-1, -1), target_mage_index))
 	if not result.cast_events.is_empty():
-		_floating_damage.spawn_events(result.cast_events, get_global_mouse_position())
+		_floating_damage.spawn_events(result.cast_events, get_global_mouse_position(), _enemy_float_pos)
 	_apply_state(result.state)
 
 
@@ -742,7 +749,7 @@ func _fire_at_wand(target_wand_index: int) -> void:
 	var mage_index := _wand_displays.find(_targeting_wand)
 	var result := _history.push(ActionZapWand.new(mage_index, Vector2i(-1, -1), -1, target_wand_index))
 	if not result.cast_events.is_empty():
-		_floating_damage.spawn_events(result.cast_events, get_global_mouse_position())
+		_floating_damage.spawn_events(result.cast_events, get_global_mouse_position(), _enemy_float_pos)
 	_apply_state(result.state)
 
 
