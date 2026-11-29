@@ -17,3 +17,11 @@ static func died(before: Dictionary, after: Dictionary) -> Array[String]:
 		if not after.has(id):
 			out.append(id)
 	return out
+
+
+static func healed(before: Dictionary, after: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	for id: String in after:
+		if before.has(id) and int(after[id]) > int(before[id]):
+			out.append(id)
+	return out

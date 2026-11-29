@@ -10,6 +10,7 @@ var joints: Dictionary[String, Node2D]
 var head: Node2D
 var weapons: Array[Node2D] = []
 var recoilers: Array[Node2D] = []
+var puffers: Array[Node2D] = []
 var _rest: Dictionary = {}  # node -> [position, rotation, scale]
 var _rng := RandomNumberGenerator.new()
 
@@ -25,6 +26,8 @@ func _init(p_pose: Node2D, p_joints: Dictionary[String, Node2D], seed_value: int
 		weapons.append(joints[w])
 	for r in MonsterParts.recoilers(names):
 		recoilers.append(joints[r])
+	for p in MonsterParts.puffers(names):
+		puffers.append(joints[p])
 	for n: Node2D in [pose] + joints.values():
 		_rest[n] = [n.position, n.rotation, n.scale]
 
@@ -46,6 +49,7 @@ func attack() -> Tween:
 	var t := pose.create_tween().set_trans(Tween.TRANS_QUAD)
 	t.tween_property(pose, "rotation", 0.08 * -FACING, 0.16).set_ease(Tween.EASE_OUT)
 	_swing(t, -0.5, 0.16)
+	_swell(t, 1.3, 0.16)
 	t.tween_property(pose, "position", _rest_pos(pose) + Vector2(22 * FACING, 0), 0.1).set_ease(Tween.EASE_IN)
 	t.parallel().tween_property(pose, "rotation", 0.06 * FACING, 0.1)
 	_swing(t, 0.45, 0.1)
@@ -55,7 +59,23 @@ func attack() -> Tween:
 	t.parallel().tween_property(pose, "rotation", 0.0, 0.24)
 	_swing(t, 0.0, 0.24)
 	_recoil(t, Vector2.ZERO, 0.0, 0.24)
+	_swell(t, 1.0, 0.24)
 	return t
+
+
+## The throat sac bulges twice and settles: swallowing an ally or brewing a spit.
+func puff() -> Tween:
+	var t := pose.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	t.tween_interval(0.01)  # a tween needs one step even for monsters without a sac
+	for factor: float in [1.45, 1.1, 1.35, 1.0]:
+		t.tween_interval(0.0)
+		_swell(t, factor, 0.14)
+	return t
+
+
+func _swell(t: Tween, factor: float, time: float) -> void:
+	for p in puffers:
+		t.parallel().tween_property(p, "scale", _rest[p][2] * factor, time)
 
 
 ## Ranged weapons jerk back and up on the shot, then settle.

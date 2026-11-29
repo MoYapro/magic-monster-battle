@@ -4,6 +4,7 @@ extends RefCounted
 
 const HEAD_NAMES: Array[String] = ["head", "skull", "helm", "hood", "face", "cephalothorax", "crown"]
 const WEAPON_WORDS: Array[String] = ["sword", "knife", "axe", "club", "staff", "blade", "stick", "stinger", "claw_near", "shield"]
+const PUFF_NAMES: Array[String] = ["throat_sac"]
 const RECOIL_WORDS: Array[String] = ["crossbow"]
 const STATIC_NAMES: Array[String] = ["ground", "base", "ground_shadow", "boulder"]
 
@@ -41,3 +42,8 @@ static func _matches(joint_name: String, words: Array[String]) -> bool:
 		if joint_name.contains(w):
 			return true
 	return false
+
+
+## Sacs that swell when the monster swallows or spits.
+static func puffers(joint_names: Array[String]) -> Array[String]:
+	return joint_names.filter(func(n: String) -> bool: return PUFF_NAMES.has(n))

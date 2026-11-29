@@ -36,6 +36,11 @@ func _ready() -> void:
 	play(&"idle_breathing")
 
 
+## True when the monster has a sac that can swell (the Plague Toad).
+func can_puff() -> bool:
+	return _animator != null and not _animator.puffers.is_empty()
+
+
 func fit(display_size: Vector2) -> void:
 	scale = Vector2.ONE * (display_size.x / rig.canvas_size.x)
 
@@ -48,7 +53,7 @@ func play(anim: StringName) -> void:
 			if _idle:
 				_idle.kill()
 			_idle = _animator.idle_breathing()
-		&"attack", &"take_hit", &"die":
+		&"attack", &"take_hit", &"die", &"puff":
 			_play_action(anim)
 
 

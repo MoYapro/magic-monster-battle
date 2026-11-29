@@ -337,6 +337,9 @@ func _sync_monsters() -> void:
 	for id in MonsterReactions.hit(_last_hp, hp_now):
 		if _monsters.has(id):
 			(_monsters[id] as ProceduralMonster).play(&"take_hit")
+	for id in MonsterReactions.healed(_last_hp, hp_now):
+		if _monsters.has(id) and (_monsters[id] as ProceduralMonster).can_puff():
+			(_monsters[id] as ProceduralMonster).play(&"puff")
 	_last_hp = hp_now
 	queue_redraw()
 

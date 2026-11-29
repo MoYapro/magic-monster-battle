@@ -13,6 +13,16 @@ func test_crossbow_recoils_instead_of_swinging() -> void:
 	assert_true(MonsterParts.weapons(names).is_empty())
 
 
+func test_throat_sac_puffs() -> void:
+	var names: Array[String] = ["body", "throat_sac", "head"]
+	assert_eq(MonsterParts.puffers(names), ["throat_sac"] as Array[String])
+	assert_true(MonsterParts.puffers(["head"] as Array[String]).is_empty())
+
+
+func test_healed_when_hp_rises() -> void:
+	assert_eq(MonsterReactions.healed({"a": 20, "b": 10}, {"a": 25, "b": 10}), ["a"] as Array[String])
+
+
 func test_no_head_gives_empty_name() -> void:
 	assert_eq(MonsterParts.head(["blade", "guard"] as Array[String]), "")
 
@@ -55,3 +65,16 @@ func test_die_animation_finishes() -> void:
 	m.play(&"die")
 	await wait_for_signal(m.animation_finished, 3.0)
 	assert_signal_emitted(m, "animation_finished")
+
+
+func test_plague_toad_puffs_and_goblin_does_not() -> void:
+	var toad := ProceduralMonster.create("plague_toad", Vector2(160, 160))
+	var goblin := ProceduralMonster.create("goblin", Vector2(80, 80))
+	add_child_autofree(toad)
+	add_child_autofree(goblin)
+	assert_true(toad.can_puff())
+	assert_false(goblin.can_puff())
+	watch_signals(toad)
+	toad.play(&"puff")
+	await wait_for_signal(toad.animation_finished, 3.0)
+	assert_signal_emitted(toad, "animation_finished")
