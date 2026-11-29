@@ -271,6 +271,7 @@ All three mages share a single mana pool that persists between battles.
 ### Wand System
 - [x] Directed spell-graph wand (SpellSlotData with next_id chain toward tip)
 - [x] Wand generator: randomised column layout, guaranteed single tip, all slots connected
+- [x] Starter wands (`StarterWands`): a new run offers 4 different crude rods (Ember, Bone, Venom, Spark, Ward); each fits the starting allowance of 3 and at least 3 of the 4 deal damage
 - [x] Body spells: Ember (fire), Frost (water), Venom (poison), Amplify (amplify), Shield (no dmg)
 - [x] Tip spells: Single (1 cell), Line (3 vertical), Pierce (3 horizontal), Bomb (3×3 area)
 - [x] Bomb has a hand-drawn icon; other spells show element-tinted abbreviation

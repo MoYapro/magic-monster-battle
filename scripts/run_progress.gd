@@ -42,8 +42,7 @@ static func start_new_game(run: Object, rng: RandomNumberGenerator) -> void:
 	run.wands.clear()
 	for _i in mages.size():
 		run.wands.append(null)
-	for _i in STARTER_WAND_COUNT:
-		run.pending_loot_wands.append(WandGenerator.generate_starter(rng))
+	run.pending_loot_wands.append_array(StarterWands.offer(STARTER_WAND_COUNT, rng))
 
 
 static func reroll_spell_loot(run: Object, rng: RandomNumberGenerator) -> void:
