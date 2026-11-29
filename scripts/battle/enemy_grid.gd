@@ -251,17 +251,17 @@ func _draw() -> void:
 	_draw_frame()
 	_draw_grid()
 	_draw_obstacles()
+	_draw_targeting(self)
 	_draw_placeholders()
 	_overlay.queue_redraw()
 
 
-## Cards, bars, chips and target overlays, drawn by the overlay node above the monsters.
+## Cards, bars and chips, drawn by the overlay node above the monsters.
 func _draw_overlay() -> void:
 	for id: String in _enemy_positions:
 		var enemy := _enemy_by_id(id)
 		if enemy != null:
 			_draw_enemy_overlay(enemy, _enemy_rect(enemy), _enemy_positions[id])
-	_draw_targeting(_overlay)
 
 
 func _draw_frame() -> void:
@@ -285,7 +285,8 @@ func _draw_grid() -> void:
 			draw_rect(rect, CELL_LINE, false, 1.5)
 
 
-## Target overlays go on top of tokens so a monster under the reticle is visibly targeted.
+## Target overlays sit under the monsters so their art stays opaque; a targeted monster shows
+## through its gold card frame instead.
 func _draw_targeting(ci: CanvasItem) -> void:
 	var target := Palette.COLOR_TARGET_BLOCKED if _hover_blocked else Palette.COLOR_TARGET_AVAILABLE
 	for row in ROWS:
