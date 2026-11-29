@@ -129,3 +129,33 @@ static func living_of(setup: BattleSetup, state: BattleState, cls: Variant) -> A
 		if is_instance_of(enemy, cls) and state.enemies.has(enemy.id):
 			out.append(enemy)
 	return out
+
+
+## Brings a dead monster back at full HP in its last cell, or a random free one; false when no room.
+static func revive(setup: BattleSetup, state: BattleState, enemy_id: String, rng: RandomNumberGenerator) -> bool:
+	var enemy := setup.get_enemy(enemy_id)
+	var snapshot := state.dead_enemies.get(enemy_id) as EnemyState
+	if enemy == null or snapshot == null:
+		return false
+	var pos := snapshot.position
+	if pos == Vector2i(-1, -1):
+		pos = setup.enemy_positions[setup.enemies.find(enemy)]
+	if not fits(setup, state, pos, enemy.grid_size):
+		var cells := _fitting_cells(setup, state, enemy.grid_size)
+		if cells.is_empty():
+			return false
+		pos = cells[rng.randi_range(0, cells.size() - 1)]
+	var es := EnemyState.new()
+	es.combatant.hp = enemy.max_hp
+	es.position = pos
+	state.enemies[enemy_id] = es
+	state.dead_enemies.erase(enemy_id)
+	return true
+
+
+static func dead_of(setup: BattleSetup, state: BattleState, cls: Variant) -> Array[EnemyData]:
+	var out: Array[EnemyData] = []
+	for enemy: EnemyData in setup.enemies:
+		if is_instance_of(enemy, cls) and state.dead_enemies.has(enemy.id) and not state.enemies.has(enemy.id):
+			out.append(enemy)
+	return out
