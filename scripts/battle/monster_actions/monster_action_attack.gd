@@ -4,6 +4,8 @@ var damage: int
 var wet_stacks: int
 var applies_frozen: bool
 var applies_web: bool
+var slot_blocker: String = ""  # SlotBlocker kind lodged into the slot named by the intent
+var slot_blocker_stacks: int = 1
 
 
 func _init(p_name: String, p_damage: int, p_wet_stacks: int = 0,
@@ -41,4 +43,14 @@ func _apply_on_hit(state: BattleState, setup: BattleSetup,
 		new_state.add_mage_status(target, StatusWet.new(wet_stacks))
 	if applies_frozen:
 		new_state.add_mage_status(target, StatusFrozen.new())
+	_lodge_slot_blocker(new_state, enemy_id, target)
 	return new_state
+
+
+func _lodge_slot_blocker(state: BattleState, enemy_id: String, target: int) -> void:
+	var es := state.enemies.get(enemy_id) as EnemyState
+	if slot_blocker.is_empty() or es == null:
+		return
+	var slot_id: String = es.intent.get("blocked_slot_id", "")
+	if not slot_id.is_empty():
+		SlotBlockers.add(state.mages[target] as MageState, slot_id, slot_blocker, slot_blocker_stacks)

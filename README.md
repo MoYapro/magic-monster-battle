@@ -267,6 +267,9 @@ All three mages share a single mana pool that persists between battles.
   - [x] Frozen: blocks the mage's zap action; melts completely when hit by fire
   - [x] Vine Snare: penalises the mage on zap (HP cost + heals the snarer); self-removes after zap or at turn end
   - [x] Leech: heals the source enemy by 1 per mana the mage spends; self-removes at turn end
+- [x] Slot blockers (`SlotBlocker` / `SlotBlockers`): a wand slot can carry one blocker (kind + stacks); a blocked slot cannot be charged (its charges are lost when it gets blocked) and acts like an uncharged slot when the wand zaps — its spell is skipped and its chain ends there. **Frozen** thaws after 2 rounds or when a fire spell hits the wand; **Bramble** loses one stack per spell hit on the wand; **Tainted** loses stacks only to Cleanse (N stacks, taken slot by slot) and frees at 0. Blocked sockets are dimmed and ringed in the blocker's colour with its icon and stacks/rounds left
+- [x] Wands are targets: clicking a wand while aiming zaps it; the hit harms nobody and only its slot blockers react
+- [x] Frost Mage's Frost Nova freezes a slot of the target mage's wand instead of the mage (shown in the intent like the web); only bosses freeze mages
 - [x] Line-of-sight blocking — enemies and blocking obstacles (`is_blocking`) prevent targeting cells behind them; only the clicked cell is checked
 
 ### Wand System

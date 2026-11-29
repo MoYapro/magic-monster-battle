@@ -52,6 +52,7 @@ package "Enemies" {
   [MonsterTraits]
   [ObstacleData / Obstacles]
   [StatusData]
+  [SlotBlockers\nfrozen / bramble / tainted]
 }
 
 ' --- World / Progression ---
@@ -128,6 +129,8 @@ GameState --> [BattleScene] : mages, wands,\ncurrent_biome
 [EnemyData / Monsters] --> [MonsterTraits] : passive traits
 [Actions] --> [StatusData] : apply / tick statuses
 [BattleState] --> [StatusData] : stores active statuses
+[BattleState] --> [SlotBlockers\nfrozen / bramble / tainted] : per-mage blocked wand slots
+[Actions] --> [SlotBlockers\nfrozen / bramble / tainted] : charge / zap / tick / wand hits
 
 ' --- UI ---
 [BattleScene] --> [MageDisplay / ManaDisplay] : per-mage HP/mana UI

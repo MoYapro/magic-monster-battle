@@ -15,6 +15,7 @@ var _highlighted := false
 var _hovered := false
 var _charges: Dictionary = {}  # slot_id -> int
 var _webbed: Dictionary = {}   # slot_id -> true
+var _blockers: Dictionary = {}  # slot_id -> SlotBlocker
 var min_width := 0.0  # rows share one panel width
 var min_height := 0.0  # tall enough for the mage card beside it
 
@@ -41,6 +42,11 @@ func set_charges(charges: Dictionary) -> void:
 
 func set_webbed(webbed: Dictionary) -> void:
 	_webbed = webbed
+	queue_redraw()
+
+
+func set_blockers(blockers: Dictionary) -> void:
+	_blockers = blockers
 	queue_redraw()
 
 
@@ -166,6 +172,26 @@ func _draw_slot(slot: SpellSlotData) -> void:
 	EmberDraw.spell_socket(self, slot.spell, c, SOCKET_R, charges, slot.is_tip, active)
 	if _webbed.has(slot.id):
 		_draw_web(c)
+	if _blockers.has(slot.id):
+		_draw_blocker(c, _blockers[slot.id] as SlotBlocker)
+
+
+const BLOCKER_COLORS := {
+	SlotBlocker.FROZEN: Palette.COLOR_GRID_FROZEN,
+	SlotBlocker.BRAMBLE: Color(0.35, 0.55, 0.20),
+	SlotBlocker.TAINTED: Palette.COLOR_STATUS_POISON,
+}
+const BLOCKER_ICONS := {SlotBlocker.FROZEN: "◆", SlotBlocker.BRAMBLE: "✕", SlotBlocker.TAINTED: "▼"}
+
+
+## Blocked socket: dimmed, ringed in the blocker's colour, with its icon and stacks or rounds left.
+func _draw_blocker(c: Vector2, b: SlotBlocker) -> void:
+	var col: Color = BLOCKER_COLORS.get(b.kind, Palette.COLOR_TEXT_DIM)
+	draw_circle(c, SOCKET_R, Color(col, 0.35))
+	draw_arc(c, SOCKET_R + 1.5, 0.0, TAU, 24, col, 2.5, true)
+	var count := b.rounds if b.rounds != SlotBlocker.NO_TIMER else b.stacks
+	var label := "%s%d" % [BLOCKER_ICONS.get(b.kind, "●"), count]
+	EmberDraw.text_centered(self, c.x, c.y + 5.0, label, 14, Palette.COLOR_TEXT_BRIGHT, true)
 
 
 ## Spider web over a socket: a ring plus spokes and a second ring.

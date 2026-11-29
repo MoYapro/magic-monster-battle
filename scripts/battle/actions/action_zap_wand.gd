@@ -5,19 +5,25 @@ enum Hit { KILLED, BLOCKED, LANDED }  # BLOCKED: a shield soaked the whole hit, 
 var mage_index: int
 var target_cell: Vector2i
 var target_mage_index: int = -1  # >= 0 when targeting a mage instead of an enemy cell
+var target_wand_index: int = -1  # >= 0 when targeting a mage's wand (only its slot blockers react)
 var _refunded := false
 
 
-func _init(p_mage_index: int, p_target_cell: Vector2i, p_target_mage: int = -1) -> void:
+func _init(p_mage_index: int, p_target_cell: Vector2i, p_target_mage: int = -1, p_target_wand: int = -1) -> void:
 	mage_index = p_mage_index
 	target_cell = p_target_cell
 	target_mage_index = p_target_mage
+	target_wand_index = p_target_wand
+
+
+func _targets_grid() -> bool:
+	return target_mage_index < 0 and target_wand_index < 0
 
 
 func apply(state: BattleState, setup: BattleSetup) -> ActionResult:
 	var result := ActionResult.new()
 	var new_state := state.duplicate()
-	if target_mage_index < 0 and not setup.has_line_of_sight(target_cell, state):
+	if _targets_grid() and not setup.has_line_of_sight(target_cell, state):
 		result.state = new_state
 		return result
 	var ms := new_state.mages[mage_index] as MageState
@@ -39,7 +45,9 @@ func apply(state: BattleState, setup: BattleSetup) -> ActionResult:
 	for ev: CastEvent in cast_events:
 		match ev.type:
 			CastEvent.Type.PROJECTILE:
-				if target_mage_index >= 0:
+				if target_wand_index >= 0:
+					_apply_projectile_to_wand(new_state, setup, ev, target_wand_index)
+				elif target_mage_index >= 0:
 					_apply_projectile_to_mage(new_state, ev, target_mage_index, pattern)
 				else:
 					var push_dir := pattern[1] if pattern.size() > 1 else Vector2i(1, 0)
@@ -73,7 +81,9 @@ func _get_charged_body_ids(wand: WandData, state: BattleState) -> Dictionary:
 	for slot: SpellSlotData in wand.slots:
 		if slot.is_tip or slot.spell == null:
 			continue
-		if ms.webbed_slots.has(slot.id) or ms.slot_charges.get(slot.id, 0) < slot.spell.mana_cost:
+		if ms.webbed_slots.has(slot.id) or SlotBlockers.is_blocked(ms.slot_blockers, slot.id):
+			continue
+		if ms.slot_charges.get(slot.id, 0) < slot.spell.mana_cost:
 			continue
 		ids[slot.id] = true
 	return ids
@@ -419,6 +429,19 @@ func _apply_projectile_to_mage(
 		var landed := ms.combatant.take_hit(ev.total_damage)
 		if landed and ms.combatant.hp > 0:
 			_apply_on_hit_effects_to_mage(state, idx, ev.on_hit_effects, ev.total_damage)
+
+
+# A hit on a wand harms nobody: fire thaws frozen slots, any hit tears out a bramble,
+# and Cleanse strips tainted stacks.
+func _apply_projectile_to_wand(state: BattleState, setup: BattleSetup, ev: CastEvent, wand_idx: int) -> void:
+	if wand_idx >= state.mages.size() or wand_idx >= setup.wands.size():
+		return
+	var blockers := (state.mages[wand_idx] as MageState).slot_blockers
+	var order := SlotBlockers.slot_order(setup.wands[wand_idx])
+	SlotBlockers.on_wand_hit(blockers, order, StatusCleanse.is_fire(ev.spell))
+	for effect: Dictionary in ev.on_hit_effects:
+		if effect.get("type", "") == "cleanse":
+			SlotBlockers.reduce_kind(blockers, order, SlotBlocker.TAINTED, effect.get("amount", 0))
 
 
 func _apply_on_hit_effects_to_mage(

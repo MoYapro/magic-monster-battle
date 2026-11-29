@@ -208,7 +208,19 @@ func roll_intents(state: BattleState, rng: RandomNumberGenerator) -> void:
 					candidates.append(slot)
 			if not candidates.is_empty():
 				intent["webbed_slot_id"] = candidates[rng.randi_range(0, candidates.size() - 1)].id
+		_pick_blocked_slot(action, target, state, rng, intent)
 		enemy_state.intent = intent
+
+
+func _pick_blocked_slot(action: MonsterActionData, target: int, state: BattleState,
+		rng: RandomNumberGenerator, intent: Dictionary) -> void:
+	if not (action is MonsterActionAttack) or (action as MonsterActionAttack).slot_blocker.is_empty():
+		return
+	if target < 0 or target >= wands.size() or target >= state.mages.size():
+		return
+	var slot_id := SlotBlockers.pick_slot(wands[target], (state.mages[target] as MageState).slot_blockers, rng)
+	if not slot_id.is_empty():
+		intent["blocked_slot_id"] = slot_id
 
 
 func apply_puddle_wet(state: BattleState) -> void:

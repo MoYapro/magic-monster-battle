@@ -11,6 +11,10 @@ func apply(state: BattleState, setup: BattleSetup) -> ActionResult:
 	var result := ActionResult.new()
 	var new_state := state.duplicate()
 
+	# Timed slot blockers count down before monsters can add new ones
+	for ms: MageState in new_state.mages:
+		SlotBlockers.tick(ms.slot_blockers)
+
 	# Resolve each monster's queued intent
 	for enemy_id: String in new_state.enemies.keys():
 		var enemy_state := new_state.enemies.get(enemy_id) as EnemyState
