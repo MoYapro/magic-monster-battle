@@ -46,6 +46,7 @@ var _drag_source: LootInventory.Area = LootInventory.Area.NONE
 var _dragging_wand: WandData = null
 var _drag_wand_source: int = -2  # -1 = from loot; >= 0 = mage index
 var _drag_pos: Vector2 = Vector2.ZERO
+var _drag_layer := Node2D.new()  # draws the dragged card above the wand displays
 var _continue_btn: BaseButton = null
 var _auto_assign_btn: Button = null
 var _add_spell_btn: Button = null
@@ -67,6 +68,9 @@ func _ready() -> void:
 	_build_bottom_bar()
 	_build_catalog_layer()
 	_build_codex_layer()
+	_drag_layer.z_index = 100
+	_drag_layer.draw.connect(_draw_drag)
+	add_child(_drag_layer)
 	_spell_tooltip = SpellTooltip.new()
 	add_child(_spell_tooltip)
 	_float_damage = FloatingDamage.new()
@@ -80,10 +84,15 @@ func _draw() -> void:
 	_draw_backpack_panel()
 	_draw_equip_wand_panel()
 	_draw_bottom_bar_bg()
+	_drag_layer.queue_redraw()
+
+
+func _draw_drag() -> void:
+	var pos := _drag_pos - Vector2(CARD_SIZE * 0.5, CARD_SIZE * 0.5)
 	if _dragging != null:
-		_draw_spell_card(_drag_pos - Vector2(CARD_SIZE * 0.5, CARD_SIZE * 0.5), _dragging)
+		_draw_spell_card(_drag_layer, pos, _dragging)
 	if _dragging_wand != null:
-		_draw_wand_card(_drag_pos - Vector2(CARD_SIZE * 0.5, CARD_SIZE * 0.5), _dragging_wand)
+		_draw_wand_card(_drag_layer, pos, _dragging_wand)
 
 
 # --- input ---
@@ -385,27 +394,27 @@ func _draw_spell_grid(panel_x: float, spells: Array[SpellData], total_slots: int
 	for i in count:
 		var pos := _card_rect(panel_x, i).position
 		if i < spells.size():
-			_draw_spell_card(pos, spells[i])
+			_draw_spell_card(self, pos, spells[i])
 		else:
 			_draw_empty_slot(pos)
 
 
 ## A spell as its rune socket with the name below, inside the card's hit area.
-func _draw_spell_card(pos: Vector2, spell: SpellData) -> void:
-	EmberDraw.spell_socket(self, spell, pos + Vector2(CARD_SIZE * 0.5, 30.0), 24.0)
-	EmberDraw.text_centered(self, pos.x + CARD_SIZE * 0.5, pos.y + CARD_SIZE - 2.0, spell.display_name, 12, Palette.COLOR_TEXT_DIM)
+func _draw_spell_card(ci: CanvasItem, pos: Vector2, spell: SpellData) -> void:
+	EmberDraw.spell_socket(ci, spell, pos + Vector2(CARD_SIZE * 0.5, 30.0), 24.0)
+	EmberDraw.text_centered(ci, pos.x + CARD_SIZE * 0.5, pos.y + CARD_SIZE - 2.0, spell.display_name, 12, Palette.COLOR_TEXT_DIM)
 
 
 ## A wand being dragged: a short staff with its rune count and tip.
-func _draw_wand_card(pos: Vector2, wand: WandData) -> void:
+func _draw_wand_card(ci: CanvasItem, pos: Vector2, wand: WandData) -> void:
 	var rect := Rect2(pos, Vector2(CARD_SIZE * 1.6, CARD_SIZE * 0.7))
-	EmberDraw.panel(self, rect, true, Palette.COLOR_WAND_CARD)
-	EmberDraw.staff(self, rect.position + Vector2(10, rect.size.y * 0.5 - 7.0), rect.size.x - 20)
+	EmberDraw.panel(ci, rect, true, Palette.COLOR_WAND_CARD)
+	EmberDraw.staff(ci, rect.position + Vector2(10, rect.size.y * 0.5 - 7.0), rect.size.x - 20)
 	var tip := wand.get_tip_slot()
 	var label := "%d runes" % (wand.slots.size() - 1)
 	if tip != null and tip.spell != null:
 		label += " · " + tip.spell.display_name
-	EmberDraw.text_centered(self, rect.get_center().x, rect.position.y + 18.0, label, 12, Palette.COLOR_TEXT_BRIGHT)
+	EmberDraw.text_centered(ci, rect.get_center().x, rect.position.y + 18.0, label, 12, Palette.COLOR_TEXT_BRIGHT)
 
 
 func _draw_empty_slot(pos: Vector2) -> void:
