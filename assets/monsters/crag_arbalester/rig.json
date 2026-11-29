@@ -1,0 +1,356 @@
+{
+ "id": "crag_arbalester",
+ "scale": 0.5,
+ "canvas": [
+  256.0,
+  256.0
+ ],
+ "cells": [
+  1,
+  1
+ ],
+ "joints": [
+  {
+   "name": "base",
+   "pivot": [
+    0.0,
+    0.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "ground",
+   "pivot": [
+    128.0,
+    232.5
+   ],
+   "parent": ""
+  },
+  {
+   "name": "upper_arm_far",
+   "pivot": [
+    184.5,
+    95.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "forearm_far",
+   "pivot": [
+    202.0,
+    122.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "hand_far",
+   "pivot": [
+    178.0,
+    120.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "thigh_far",
+   "pivot": [
+    177.0,
+    159.5
+   ],
+   "parent": ""
+  },
+  {
+   "name": "thigh_near",
+   "pivot": [
+    192.5,
+    160.5
+   ],
+   "parent": ""
+  },
+  {
+   "name": "shin_near",
+   "pivot": [
+    200.0,
+    217.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "foot_near",
+   "pivot": [
+    230.0,
+    220.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "skirt",
+   "pivot": [
+    187.5,
+    158.5
+   ],
+   "parent": ""
+  },
+  {
+   "name": "torso",
+   "pivot": [
+    187.5,
+    158.5
+   ],
+   "parent": ""
+  },
+  {
+   "name": "belt",
+   "pivot": [
+    187.5,
+    158.5
+   ],
+   "parent": ""
+  },
+  {
+   "name": "gorget",
+   "pivot": [
+    160.5,
+    90.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "helm",
+   "pivot": [
+    160.5,
+    90.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "boulder",
+   "pivot": [
+    97.0,
+    230.5
+   ],
+   "parent": ""
+  },
+  {
+   "name": "crossbow",
+   "pivot": [
+    178.0,
+    120.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "pauldron_near",
+   "pivot": [
+    162.5,
+    99.5
+   ],
+   "parent": ""
+  },
+  {
+   "name": "upper_arm_near",
+   "pivot": [
+    162.5,
+    99.5
+   ],
+   "parent": ""
+  },
+  {
+   "name": "forearm_near",
+   "pivot": [
+    143.5,
+    129.5
+   ],
+   "parent": ""
+  },
+  {
+   "name": "hand_near",
+   "pivot": [
+    110.5,
+    116.0
+   ],
+   "parent": ""
+  }
+ ],
+ "layers": [
+  {
+   "file": "base.png",
+   "joint": "base",
+   "z": 1000,
+   "pos": [
+    6,
+    46
+   ]
+  },
+  {
+   "file": "ground.png",
+   "joint": "ground",
+   "z": 1001,
+   "pos": [
+    10,
+    223
+   ]
+  },
+  {
+   "file": "upper_arm_far.png",
+   "joint": "upper_arm_far",
+   "z": 1002,
+   "pos": [
+    174,
+    88
+   ]
+  },
+  {
+   "file": "forearm_far.png",
+   "joint": "forearm_far",
+   "z": 1003,
+   "pos": [
+    174,
+    111
+   ]
+  },
+  {
+   "file": "hand_far.png",
+   "joint": "hand_far",
+   "z": 1004,
+   "pos": [
+    167,
+    110
+   ]
+  },
+  {
+   "file": "thigh_far.png",
+   "joint": "thigh_far",
+   "z": 1005,
+   "pos": [
+    130,
+    145
+   ]
+  },
+  {
+   "file": "thigh_near.png",
+   "joint": "thigh_near",
+   "z": 1006,
+   "pos": [
+    177,
+    155
+   ]
+  },
+  {
+   "file": "shin_near.png",
+   "joint": "shin_near",
+   "z": 1007,
+   "pos": [
+    186,
+    204
+   ]
+  },
+  {
+   "file": "foot_near.png",
+   "joint": "foot_near",
+   "z": 1008,
+   "pos": [
+    222,
+    208
+   ]
+  },
+  {
+   "file": "skirt.png",
+   "joint": "skirt",
+   "z": 1009,
+   "pos": [
+    166,
+    148
+   ]
+  },
+  {
+   "file": "torso.png",
+   "joint": "torso",
+   "z": 1010,
+   "pos": [
+    147,
+    84
+   ]
+  },
+  {
+   "file": "belt.png",
+   "joint": "belt",
+   "z": 1011,
+   "pos": [
+    162,
+    143
+   ]
+  },
+  {
+   "file": "gorget.png",
+   "joint": "gorget",
+   "z": 1012,
+   "pos": [
+    145,
+    83
+   ]
+  },
+  {
+   "file": "helm.png",
+   "joint": "helm",
+   "z": 1013,
+   "pos": [
+    120,
+    49
+   ]
+  },
+  {
+   "file": "boulder.png",
+   "joint": "boulder",
+   "z": 1014,
+   "pos": [
+    10,
+    121
+   ]
+  },
+  {
+   "file": "crossbow.png",
+   "joint": "crossbow",
+   "z": 1015,
+   "pos": [
+    41,
+    86
+   ]
+  },
+  {
+   "file": "pauldron_near.png",
+   "joint": "pauldron_near",
+   "z": 1016,
+   "pos": [
+    143,
+    89
+   ]
+  },
+  {
+   "file": "upper_arm_near.png",
+   "joint": "upper_arm_near",
+   "z": 1017,
+   "pos": [
+    135,
+    92
+   ]
+  },
+  {
+   "file": "forearm_near.png",
+   "joint": "forearm_near",
+   "z": 1018,
+   "pos": [
+    105,
+    106
+   ]
+  },
+  {
+   "file": "hand_near.png",
+   "joint": "hand_near",
+   "z": 1019,
+   "pos": [
+    98,
+    105
+   ]
+  }
+ ]
+}
