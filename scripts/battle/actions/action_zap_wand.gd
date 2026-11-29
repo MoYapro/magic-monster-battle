@@ -395,6 +395,8 @@ func _apply_on_hit_effects(
 				_detonate(state, setup, eid, effect.get("mult", 1))
 			"boost_poison":
 				StatusPoison.boost_in((state.enemies[eid] as EnemyState).combatant.statuses, effect.get("percent", 0))
+			"cleanse":
+				StatusCleanse.cleanse((state.enemies[eid] as EnemyState).combatant.statuses, effect.get("amount", 0))
 			"cleanse_poison":
 				var es := state.enemies.get(eid) as EnemyState
 				if es != null:
@@ -442,6 +444,8 @@ func _apply_on_hit_effects_to_mage(
 				pass
 			"boost_poison":
 				StatusPoison.boost_in((state.mages[target_idx] as MageState).combatant.statuses, effect.get("percent", 0))
+			"cleanse":
+				StatusCleanse.cleanse((state.mages[target_idx] as MageState).combatant.statuses, effect.get("amount", 0))
 			"cleanse_poison":
 				var ms := state.mages[target_idx] as MageState
 				ms.combatant.statuses.assign(ms.combatant.statuses.filter(

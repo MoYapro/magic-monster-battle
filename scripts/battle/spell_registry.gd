@@ -28,6 +28,7 @@ static func all_body_spells() -> Array[SpellData]:
 		SpellConductor.create(),
 		SpellToxinEdge.create(),
 		SpellSplash.create(),
+		SpellCleanse.create(),
 	]
 
 

@@ -292,6 +292,7 @@ All three mages share a single mana pool that persists between battles.
 - [x] Status amplifiers (modifiers): Scorch Mark / Conductor / Toxin Edge — the next spell deals double damage (before armor/shield) to a burning / wet / poisoned enemy; the status is checked as each event hits, so a spell doesn't amplify itself but a later spell in the same zap does; different amps stack (×2 each), duplicates don't (Goblin / Bog Shambler / Shadow Panther drops)
 - [x] Splash (modifier): the next spell also hits the cells orthogonally next to its hit cells for half damage (rounded down); two or more Splashes widen it to all 8 surrounding cells; splash goes through block/armor/shield and can kill or destroy obstacles, but applies no on-hit effects or bounces (War Drummer drop)
 - [x] Distillation (modifier): turns the next spell's damage into extra stacks; on hit it first raises the poison already on the target by 25% (rounded up), before that hit's new stacks land
+- [x] Cleanse (modifier): the next spell first strips N stacks of every status from its target (statuses without stacks are removed), N = that spell's mana (× merged count); a fire spell cleanses 2 × mana + 3 and its own fire is consumed, but its damage still lands (cleansing your own mage with Ember hurts); works on monsters and mages; `MonsterActionCleanse` strips a fixed amount (default 3) from an ally (Treant drop)
 
 ### Monsters
 - [x] Cleave: damages all mages equally; respects attack multiplier

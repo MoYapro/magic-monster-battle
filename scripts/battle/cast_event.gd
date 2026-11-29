@@ -6,6 +6,7 @@ var type: int  # Type enum value
 
 # PROJECTILE fields
 var spell: SpellData
+var count: int = 1  # identical spells merged into this event
 var total_damage: int
 var on_hit_effects: Array[Dictionary]
 var on_kill_effects: Array[Dictionary]
