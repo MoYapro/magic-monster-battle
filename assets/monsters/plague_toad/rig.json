@@ -1,0 +1,288 @@
+{
+ "id": "plague_toad",
+ "scale": 0.5,
+ "canvas": [
+  512.0,
+  512.0
+ ],
+ "cells": [
+  2,
+  2
+ ],
+ "joints": [
+  {
+   "name": "base",
+   "pivot": [
+    0.0,
+    0.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "ground",
+   "pivot": [
+    256.0,
+    480.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "haunch_far",
+   "pivot": [
+    415.0,
+    350.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "upper_arm_far",
+   "pivot": [
+    118.0,
+    345.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "forearm_far",
+   "pivot": [
+    98.0,
+    400.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "hand_far",
+   "pivot": [
+    75.0,
+    450.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "body",
+   "pivot": [
+    300.0,
+    350.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "thigh_near",
+   "pivot": [
+    360.0,
+    345.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "foot_near",
+   "pivot": [
+    350.0,
+    460.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "head",
+   "pivot": [
+    215.0,
+    300.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "eye_far",
+   "pivot": [
+    220.0,
+    214.0
+   ],
+   "parent": "head"
+  },
+  {
+   "name": "eye_near",
+   "pivot": [
+    150.0,
+    227.0
+   ],
+   "parent": "head"
+  },
+  {
+   "name": "throat_sac",
+   "pivot": [
+    160.0,
+    338.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "upper_arm_near",
+   "pivot": [
+    245.0,
+    350.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "forearm_near",
+   "pivot": [
+    268.0,
+    406.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "hand_near",
+   "pivot": [
+    228.0,
+    452.0
+   ],
+   "parent": ""
+  }
+ ],
+ "layers": [
+  {
+   "file": "base.png",
+   "joint": "base",
+   "z": 1000,
+   "pos": [
+    20,
+    174
+   ]
+  },
+  {
+   "file": "ground.png",
+   "joint": "ground",
+   "z": 1001,
+   "pos": [
+    18,
+    467
+   ]
+  },
+  {
+   "file": "haunch_far.png",
+   "joint": "haunch_far",
+   "z": 1002,
+   "pos": [
+    366,
+    333
+   ]
+  },
+  {
+   "file": "upper_arm_far.png",
+   "joint": "upper_arm_far",
+   "z": 1003,
+   "pos": [
+    79,
+    340
+   ]
+  },
+  {
+   "file": "forearm_far.png",
+   "joint": "forearm_far",
+   "z": 1004,
+   "pos": [
+    62,
+    393
+   ]
+  },
+  {
+   "file": "hand_far.png",
+   "joint": "hand_far",
+   "z": 1005,
+   "pos": [
+    27,
+    433
+   ]
+  },
+  {
+   "file": "body.png",
+   "joint": "body",
+   "z": 1006,
+   "pos": [
+    137,
+    177
+   ]
+  },
+  {
+   "file": "thigh_near.png",
+   "joint": "thigh_near",
+   "z": 1007,
+   "pos": [
+    307,
+    297
+   ]
+  },
+  {
+   "file": "foot_near.png",
+   "joint": "foot_near",
+   "z": 1008,
+   "pos": [
+    227,
+    442
+   ]
+  },
+  {
+   "file": "eye_far.png",
+   "joint": "eye_far",
+   "z": 1009,
+   "pos": [
+    189,
+    176
+   ]
+  },
+  {
+   "file": "head.png",
+   "joint": "head",
+   "z": 1010,
+   "pos": [
+    71,
+    201
+   ]
+  },
+  {
+   "file": "eye_near.png",
+   "joint": "eye_near",
+   "z": 1011,
+   "pos": [
+    115,
+    184
+   ]
+  },
+  {
+   "file": "throat_sac.png",
+   "joint": "throat_sac",
+   "z": 1012,
+   "pos": [
+    88,
+    323
+   ]
+  },
+  {
+   "file": "upper_arm_near.png",
+   "joint": "upper_arm_near",
+   "z": 1013,
+   "pos": [
+    222,
+    334
+   ]
+  },
+  {
+   "file": "forearm_near.png",
+   "joint": "forearm_near",
+   "z": 1014,
+   "pos": [
+    217,
+    393
+   ]
+  },
+  {
+   "file": "hand_near.png",
+   "joint": "hand_near",
+   "z": 1015,
+   "pos": [
+    175,
+    433
+   ]
+  }
+ ]
+}

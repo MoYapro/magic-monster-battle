@@ -1,0 +1,373 @@
+{
+ "id": "pale_thane",
+ "scale": 0.5,
+ "canvas": [
+  512.0,
+  512.0
+ ],
+ "cells": [
+  2,
+  2
+ ],
+ "joints": [
+  {
+   "name": "base",
+   "pivot": [
+    0.0,
+    0.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "ground",
+   "pivot": [
+    278.0,
+    495.5
+   ],
+   "parent": ""
+  },
+  {
+   "name": "cloak",
+   "pivot": [
+    278.0,
+    193.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "upper_arm_far",
+   "pivot": [
+    316.0,
+    196.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "forearm_far",
+   "pivot": [
+    343.0,
+    266.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "hand_far",
+   "pivot": [
+    334.0,
+    312.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "thigh_far",
+   "pivot": [
+    293.0,
+    330.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "shin_far",
+   "pivot": [
+    228.0,
+    341.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "foot_far",
+   "pivot": [
+    238.0,
+    449.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "torso",
+   "pivot": [
+    263.0,
+    328.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "thigh_near",
+   "pivot": [
+    238.0,
+    335.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "shin_near",
+   "pivot": [
+    163.0,
+    348.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "foot_near",
+   "pivot": [
+    170.0,
+    453.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "pauldron_far",
+   "pivot": [
+    316.0,
+    196.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "pauldron_near",
+   "pivot": [
+    201.0,
+    199.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "head",
+   "pivot": [
+    248.0,
+    173.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "crown",
+   "pivot": [
+    248.0,
+    101.0
+   ],
+   "parent": "head"
+  },
+  {
+   "name": "sword",
+   "pivot": [
+    123.0,
+    303.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "upper_arm_near",
+   "pivot": [
+    201.0,
+    199.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "forearm_near",
+   "pivot": [
+    164.0,
+    261.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "hand_near",
+   "pivot": [
+    128.0,
+    298.0
+   ],
+   "parent": ""
+  }
+ ],
+ "layers": [
+  {
+   "file": "base.png",
+   "joint": "base",
+   "z": 1000,
+   "pos": [
+    78,
+    7
+   ]
+  },
+  {
+   "file": "ground.png",
+   "joint": "ground",
+   "z": 1001,
+   "pos": [
+    51,
+    480
+   ]
+  },
+  {
+   "file": "cloak.png",
+   "joint": "cloak",
+   "z": 1002,
+   "pos": [
+    209,
+    175
+   ]
+  },
+  {
+   "file": "upper_arm_far.png",
+   "joint": "upper_arm_far",
+   "z": 1003,
+   "pos": [
+    296,
+    186
+   ]
+  },
+  {
+   "file": "forearm_far.png",
+   "joint": "forearm_far",
+   "z": 1004,
+   "pos": [
+    316,
+    243
+   ]
+  },
+  {
+   "file": "hand_far.png",
+   "joint": "hand_far",
+   "z": 1005,
+   "pos": [
+    301,
+    303
+   ]
+  },
+  {
+   "file": "thigh_far.png",
+   "joint": "thigh_far",
+   "z": 1006,
+   "pos": [
+    221,
+    298
+   ]
+  },
+  {
+   "file": "shin_far.png",
+   "joint": "shin_far",
+   "z": 1007,
+   "pos": [
+    201,
+    315
+   ]
+  },
+  {
+   "file": "foot_far.png",
+   "joint": "foot_far",
+   "z": 1008,
+   "pos": [
+    180,
+    435
+   ]
+  },
+  {
+   "file": "torso.png",
+   "joint": "torso",
+   "z": 1009,
+   "pos": [
+    189,
+    165
+   ]
+  },
+  {
+   "file": "thigh_near.png",
+   "joint": "thigh_near",
+   "z": 1010,
+   "pos": [
+    155,
+    304
+   ]
+  },
+  {
+   "file": "shin_near.png",
+   "joint": "shin_near",
+   "z": 1011,
+   "pos": [
+    137,
+    322
+   ]
+  },
+  {
+   "file": "foot_near.png",
+   "joint": "foot_near",
+   "z": 1012,
+   "pos": [
+    115,
+    439
+   ]
+  },
+  {
+   "file": "pauldron_far.png",
+   "joint": "pauldron_far",
+   "z": 1013,
+   "pos": [
+    281,
+    180
+   ]
+  },
+  {
+   "file": "pauldron_near.png",
+   "joint": "pauldron_near",
+   "z": 1014,
+   "pos": [
+    164,
+    176
+   ]
+  },
+  {
+   "file": "head.png",
+   "joint": "head",
+   "z": 1015,
+   "pos": [
+    200,
+    89
+   ]
+  },
+  {
+   "file": "crown.png",
+   "joint": "crown",
+   "z": 1016,
+   "pos": [
+    202,
+    63
+   ]
+  },
+  {
+   "file": "sword.png",
+   "joint": "sword",
+   "z": 1017,
+   "pos": [
+    80,
+    260
+   ]
+  },
+  {
+   "file": "upper_arm_near.png",
+   "joint": "upper_arm_near",
+   "z": 1018,
+   "pos": [
+    146,
+    186
+   ]
+  },
+  {
+   "file": "forearm_near.png",
+   "joint": "forearm_near",
+   "z": 1019,
+   "pos": [
+    114,
+    236
+   ]
+  },
+  {
+   "file": "hand_near.png",
+   "joint": "hand_near",
+   "z": 1020,
+   "pos": [
+    99,
+    279
+   ]
+  }
+ ]
+}

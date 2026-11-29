@@ -1,0 +1,101 @@
+{
+ "id": "tadpole",
+ "scale": 0.5,
+ "canvas": [
+  256.0,
+  256.0
+ ],
+ "cells": [
+  1,
+  1
+ ],
+ "joints": [
+  {
+   "name": "base",
+   "pivot": [
+    0.0,
+    0.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "ground",
+   "pivot": [
+    130.5,
+    207.5
+   ],
+   "parent": ""
+  },
+  {
+   "name": "head",
+   "pivot": [
+    106.0,
+    180.0
+   ],
+   "parent": ""
+  },
+  {
+   "name": "tail",
+   "pivot": [
+    134.0,
+    168.0
+   ],
+   "parent": "head"
+  },
+  {
+   "name": "tail_tip",
+   "pivot": [
+    198.0,
+    130.0
+   ],
+   "parent": "tail"
+  }
+ ],
+ "layers": [
+  {
+   "file": "base.png",
+   "joint": "base",
+   "z": 1000,
+   "pos": [
+    9,
+    99
+   ]
+  },
+  {
+   "file": "ground.png",
+   "joint": "ground",
+   "z": 1001,
+   "pos": [
+    3,
+    142
+   ]
+  },
+  {
+   "file": "tail.png",
+   "joint": "tail",
+   "z": 1002,
+   "pos": [
+    115,
+    106
+   ]
+  },
+  {
+   "file": "tail_tip.png",
+   "joint": "tail_tip",
+   "z": 1003,
+   "pos": [
+    193,
+    103
+   ]
+  },
+  {
+   "file": "head.png",
+   "joint": "head",
+   "z": 1004,
+   "pos": [
+    40,
+    128
+   ]
+  }
+ ]
+}
