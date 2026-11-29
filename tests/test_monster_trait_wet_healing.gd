@@ -51,3 +51,18 @@ func test_does_not_consume_wet_stacks() -> void:
 	var wet_status: StatusWet = (result.enemies["treant_1"] as EnemyState).combatant.statuses.filter(
 			func(s: StatusData) -> bool: return s is StatusWet)[0]
 	assert_eq(wet_status.stacks, 3)
+
+
+func test_bog_shambler_heals_five_per_wet_stack() -> void:
+	var shambler := BogShambler.new()
+	var enemies: Array[EnemyData] = [shambler]
+	var positions: Array[Vector2i] = [Vector2i(0, 0)]
+	var setup := BattleSetup.new(enemies, positions, [], [], 10)
+	var s := BattleState.new()
+	var es := EnemyState.new()
+	es.combatant.hp = 40
+	s.enemies[shambler.id] = es
+	s.add_enemy_status(shambler.id, StatusWet.new(3))
+	var trait_data: MonsterTraitData = shambler.traits[0]
+	var result := trait_data.apply_end_of_round(s, setup, shambler.id)
+	assert_eq((result.enemies[shambler.id] as EnemyState).combatant.hp, 55)
