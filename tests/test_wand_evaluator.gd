@@ -330,7 +330,7 @@ func test_harmony_counts_different_spells() -> void:
 func test_harmony_effects_use_single_cast_values() -> void:
 	var ev: CastEvent = _eval([SpellHarmony.create(), SpellEmber.create(), SpellVenom.create(), SpellLightning.create()])[0]
 	assert_eq(_effect_stacks(ev, "fire"), 3)
-	assert_eq(_effect_stacks(ev, "poison"), 2)
+	assert_eq(_effect_stacks(ev, "poison"), 6)  # 2 damage × 3 stacks per damage
 	assert_eq(ev.bounces, 1)
 
 

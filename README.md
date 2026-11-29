@@ -256,14 +256,14 @@ All three mages share a single mana pool that persists between battles.
 - [x] Wand firing: deals summed spell damage to all cells in the tip's hit pattern
 - [x] Turn-based combat loop — mages act, then all enemy actions resolve simultaneously
 - [x] Mana slot mechanics — place mana from pool onto slots; slots charge when cost met; discharge returns mana to pool
-- [x] Enemy status effects: poison (1 dmg/turn), fire (stacks dmg, halves each turn), wet (decay, interacts with fire); fire + wet cancel each other
+- [x] Enemy status effects: poison (⅓ of stacks dmg/turn, stacks lose ¼ per turn), fire (stacks dmg, halves each turn), wet (decay, interacts with fire); fire + wet cancel each other
 - [x] Enemy armor (absorbs damage before HP) and block (prevents hit, consumes one charge per hit)
 - [x] Shield full block: a hit the shield soaks completely lands none of its on-hit effects (statuses, venom/fire traits, pushes, slot blockers) — for monster attacks on mages and spells on any target; partial absorption still applies them; armor soaking a hit is not a shield block
 - [x] Mage status system — statuses are typed objects with stacks; cross-type interactions handled at add time
   - [x] Fire: damages mage each turn by stack count, stacks halve after each tick, cancelled by wet
   - [x] Wet: decays by 1/turn, no damage, cancels incoming fire; capped at 10 stacks on every target
   - [x] Shatter: freezing a wet target uses up the wet, deals 2 damage per wet stack and adds 1 frozen turn per 4 wet stacks
-  - [x] Poison: deals 1 damage/turn regardless of stacks, stacks decay by 1/turn
+  - [x] Poison: deals ⅓ of its stacks (rounded up) as damage each turn, then loses ¼ of its stacks (rounded up), so damage falls off unless new poison lands; ignores armor. Venom applies 3 stacks per damage
   - [x] Frozen: blocks the mage's zap action; melts completely when hit by fire
   - [x] Vine Snare: penalises the mage on zap (HP cost + heals the snarer); self-removes after zap or at turn end
   - [x] Leech: heals the source enemy by 1 per mana the mage spends; self-removes at turn end

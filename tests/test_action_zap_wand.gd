@@ -157,7 +157,7 @@ func test_poison_stacks_accumulate_across_two_zaps() -> void:
 	var poisons: Array = (result2.enemies["e1"] as EnemyState).combatant.statuses.filter(
 			func(s: StatusData) -> bool: return s is StatusPoison)
 	assert_eq(poisons.size(), 1, "should have one merged poison entry")
-	assert_eq((poisons[0] as StatusPoison).stacks, 4, "poison stacks should accumulate (2+2=4)")
+	assert_eq((poisons[0] as StatusPoison).stacks, 12, "poison stacks should accumulate (6+6=12)")
 
 
 func test_on_hit_effects_not_applied_when_enemy_is_killed() -> void:

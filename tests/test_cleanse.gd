@@ -83,7 +83,7 @@ func test_cleanse_on_monster_with_venom_strips_then_poisons() -> void:
 	var setup := _setup(SpellVenom.create())
 	var result := ActionZapWand.new(0, Vector2i(0, 0)).apply(_state(_statuses()), setup).state
 	var st := (result.enemies["e1"] as EnemyState).combatant.statuses
-	assert_eq(_stacks(st, StatusPoison), 8 + 2)  # 9 - 1, then Venom's 2
+	assert_eq(_stacks(st, StatusPoison), 8 + 6)  # 9 - 1, then Venom's 6 (3 per damage)
 	assert_eq(_stacks(st, StatusWet), 3)
 	assert_eq(_stacks(st, StatusFrozen), 0)
 

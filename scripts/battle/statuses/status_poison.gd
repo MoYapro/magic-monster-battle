@@ -23,16 +23,17 @@ func on_add_status(_target: StatusTarget, incoming: StatusData) -> void:
 func on_turn_end(target: StatusTarget, setup: BattleSetup) -> void:
 	if not target.is_alive():
 		return
-	target.set_hp(max(0, target.get_hp() - 1))
-	stacks -= 1
+	target.set_hp(max(0, target.get_hp() - get_turn_damage()))
+	stacks -= ceili(stacks / 4.0)
 	if stacks <= 0:
 		target.remove_status(self)
 	if target.get_hp() <= 0:
 		target.kill(setup)
 
 
+## A third of the stacks, rounded up; the stacks then shrink by a quarter, so damage falls off.
 func get_turn_damage() -> int:
-	return 1
+	return ceili(stacks / 3.0)
 
 
 static func boosted(p_stacks: int, percent: int) -> int:

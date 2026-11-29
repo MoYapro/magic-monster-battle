@@ -125,13 +125,18 @@ static func _make_harmony(harmony: SpellData, rest: Array[SpellData],
 	return ev
 
 
+## Stacks an effect applies for `damage`: `stacks_per_damage` (default 1) per point of damage.
+static func stacks_from(effect: Dictionary, damage: int) -> int:
+	return damage * int(effect.get("stacks_per_damage", 1))
+
+
 static func _fix_damage_stacks(effects: Array[Dictionary], damage: int) -> Array[Dictionary]:
 	var fixed: Array[Dictionary] = []
 	for effect: Dictionary in effects:
 		var copy := effect.duplicate(true)
 		if copy.get("stacks_from_damage", false):
 			copy.erase("stacks_from_damage")
-			copy["stacks"] = damage
+			copy["stacks"] = stacks_from(copy, damage)
 		fixed.append(copy)
 	return fixed
 
@@ -211,7 +216,7 @@ static func _apply_mod(ev: CastEvent, mod: Dictionary) -> void:
 			var bonus := ev.total_damage
 			for effect: Dictionary in ev.on_hit_effects:
 				if effect.get("stacks_from_damage", false):
-					effect["stacks"] = bonus * 2
+					effect["stacks"] = stacks_from(effect, bonus * 2)
 					effect.erase("stacks_from_damage")
 				elif effect.has("stacks"):
 					effect["stacks"] = effect.get("stacks", 0) + bonus

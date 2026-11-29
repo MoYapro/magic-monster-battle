@@ -48,10 +48,10 @@ func test_boosted_rounds_up() -> void:
 
 
 func test_distilled_venom_without_prior_poison_only_adds_its_stacks() -> void:
-	# Venom: 2 damage, distilled -> 4 stacks, no boost.
-	assert_eq(_poison_after_zap(0), 4)
+	# Venom: 2 damage, distilled -> 4 damage worth of stacks at 3 per damage = 12, no boost.
+	assert_eq(_poison_after_zap(0), 12)
 
 
 func test_distillation_boosts_existing_poison_before_new_stacks() -> void:
-	# 8 existing -> 10, then +4 from the distilled Venom.
-	assert_eq(_poison_after_zap(8), 14)
+	# 8 existing -> 10, then +12 from the distilled Venom.
+	assert_eq(_poison_after_zap(8), 22)

@@ -406,7 +406,7 @@ func _apply_on_hit_effects(
 		effects: Array[Dictionary], total_damage: int,
 		push_dir: Vector2i = Vector2i(1, 0)) -> void:
 	for effect: Dictionary in effects:
-		var stacks: int = total_damage if effect.get("stacks_from_damage", false) \
+		var stacks: int = WandEvaluator.stacks_from(effect, total_damage) if effect.get("stacks_from_damage", false) \
 				else effect.get("stacks", 1)
 		match effect.get("type", ""):
 			"fire":
@@ -482,7 +482,7 @@ func _apply_on_hit_effects_to_mage(
 		state: BattleState, target_idx: int,
 		effects: Array[Dictionary], total_damage: int) -> void:
 	for effect: Dictionary in effects:
-		var stacks: int = total_damage if effect.get("stacks_from_damage", false) \
+		var stacks: int = WandEvaluator.stacks_from(effect, total_damage) if effect.get("stacks_from_damage", false) \
 				else effect.get("stacks", 1)
 		match effect.get("type", ""):
 			"fire":
