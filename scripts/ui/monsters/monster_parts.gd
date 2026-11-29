@@ -5,7 +5,7 @@ extends RefCounted
 const HEAD_NAMES: Array[String] = ["head", "skull", "helm", "hood", "face", "cephalothorax", "crown"]
 const WEAPON_WORDS: Array[String] = ["sword", "knife", "axe", "club", "staff", "blade", "stick", "stinger", "claw_near", "shield"]
 const RECOIL_WORDS: Array[String] = ["crossbow"]
-const STATIC_NAMES: Array[String] = ["ground", "base", "ground_shadow"]
+const STATIC_NAMES: Array[String] = ["ground", "base", "ground_shadow", "boulder"]
 
 
 static func head(joint_names: Array[String]) -> String:

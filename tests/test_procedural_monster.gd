@@ -19,6 +19,7 @@ func test_no_head_gives_empty_name() -> void:
 
 func test_ground_does_not_move() -> void:
 	assert_true(MonsterParts.is_static("ground"))
+	assert_true(MonsterParts.is_static("boulder"))
 	assert_false(MonsterParts.is_static("torso"))
 
 

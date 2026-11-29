@@ -102,7 +102,10 @@ func die() -> Tween:
 
 func _jitter_parts(count: int) -> Array[Node2D]:
 	var out: Array[Node2D] = []
-	var nodes := joints.values()
+	var nodes: Array[Node2D] = []
+	for n: String in joints:
+		if not MonsterParts.is_static(n):
+			nodes.append(joints[n])
 	for k in mini(count, nodes.size()):
 		out.append(nodes[(k * 7 + 3) % nodes.size()])
 	return out
