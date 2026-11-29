@@ -217,6 +217,8 @@ static func _apply_mod(ev: CastEvent, mod: Dictionary) -> void:
 				elif effect.has("distance_per_cast"):
 					effect["distance_per_cast"] = effect.get("distance_per_cast", 1) + bonus
 			ev.total_damage = 0
+			# Runs first on hit, so only poison already on the target is boosted.
+			ev.on_hit_effects.insert(0, {"type": "boost_poison", "percent": StatusPoison.DISTILL_BOOST_PERCENT})
 		"corrupted":
 			ev.corrupted = true
 			var bonus := 0

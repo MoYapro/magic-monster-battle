@@ -291,6 +291,7 @@ All three mages share a single mana pool that persists between battles.
 - [x] Detonate (projectile, 0 dmg): consumes the target's fire stacks and deals that much damage to every occupant in the surrounding cells; stacked Detonates multiply the burst by count²; resolves in cast order, so it can explode fire applied earlier in the same zap (Scorpion drop)
 - [x] Status amplifiers (modifiers): Scorch Mark / Conductor / Toxin Edge — the next spell deals double damage (before armor/shield) to a burning / wet / poisoned enemy; the status is checked as each event hits, so a spell doesn't amplify itself but a later spell in the same zap does; different amps stack (×2 each), duplicates don't (Goblin / Bog Shambler / Shadow Panther drops)
 - [x] Splash (modifier): the next spell also hits the cells orthogonally next to its hit cells for half damage (rounded down); two or more Splashes widen it to all 8 surrounding cells; splash goes through block/armor/shield and can kill or destroy obstacles, but applies no on-hit effects or bounces (War Drummer drop)
+- [x] Distillation (modifier): turns the next spell's damage into extra stacks; on hit it first raises the poison already on the target by 25% (rounded up), before that hit's new stacks land
 
 ### Monsters
 - [x] Cleave: damages all mages equally; respects attack multiplier
