@@ -6,3 +6,4 @@ addons/
 .godot/
 __pycache__/
 .mcp/
+.claude/worktrees/
