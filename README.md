@@ -337,7 +337,7 @@ All three mages share a single mana pool that persists between battles.
 - [x] Layout stays 1280×720 and scales to any window; it is centred and the backdrop fills the space around it (`ScreenFrame`)
 - [x] Shared drawing (`EmberDraw`) and components: framed panels, wax-seal buttons, HP bars, portrait badges, spell sockets (coloured ring, rune glyph, cost pips below), see `scenes/debug/ui_gallery.tscn`
 - [x] Spell runes for every spell and alchemy result (`SpellRunes`, `RuneGeometry`)
-- [x] Battlefield: ground tile per cell from the biome's mix (puddles show the wet tile), monster cards with intent chips (status and defence chips appear on hover), gold targeting overlay, area banner, Battle · Turn counter, END TURN seal
+- [x] Battlefield: ground tile per cell from the biome's mix (puddles show the wet tile), monster cards with intent chips (status and defence chips appear on hover), gold targeting overlay, area banner, Battle · Turn counter, END TURN seal; at turn end the monsters attack one by one, each hit showing before the next swing (input is blocked meanwhile)
 - [x] Monsters as animated cut-out rigs (`ProceduralMonster`): idle breathing, attack (crossbows recoil instead of swinging), take hit, die, and a throat-sac puff when the Plague Toad attacks or heals — played from HP changes and turn ends; ground, base and boulder parts stay still
 - [x] Monster and mage details panels (click a monster or mage card while no wand is aiming) and a Victory plaque before the spoils
 - [x] Restyled loot (Spoils / Satchel / Wielded Wands), level up (The Embers Grow), path selection (area cards with approach pips) and game over (The Embers Fade)

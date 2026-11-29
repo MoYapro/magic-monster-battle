@@ -47,6 +47,10 @@ var _debug_bar: BattleDebugBar = null
 var _tooltip_manager: BattleTooltipManager = null
 var _floating_damage: FloatingDamage = null
 var _chrome: BattleChrome = null
+var _turn_blocker: Control = null  # swallows clicks while the monsters attack one by one
+
+const ATTACK_HIT_DELAY := 0.25  # from a monster's swing to its hit showing
+const ATTACK_GAP := 0.35        # pause after a hit before the next monster swings
 
 
 func _ready() -> void:
@@ -70,6 +74,22 @@ func _ready() -> void:
 	_tooltip_manager.setup(self, _mage_displays, enemy_grid, _wand_displays)
 	_floating_damage = FloatingDamage.new()
 	add_child(_floating_damage)
+	_add_turn_blocker()
+
+
+func _add_turn_blocker() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 50
+	add_child(layer)
+	_turn_blocker = Control.new()
+	_turn_blocker.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_turn_blocker.mouse_filter = Control.MOUSE_FILTER_STOP
+	_turn_blocker.visible = false
+	layer.add_child(_turn_blocker)
+
+
+func _is_resolving_turn() -> bool:
+	return _turn_blocker != null and _turn_blocker.visible
 
 
 func _add_end_turn_seal() -> void:
@@ -135,25 +155,30 @@ func _fallen_mages() -> Array[String]:
 # --- bottom bar handlers ---
 
 func _on_end_turn_pressed() -> void:
+	if _is_resolving_turn():
+		return
 	_cancel_targeting()
-	var attackers := _enemies_with_intent(_current_state)
+	var steps := ActionEndTurn.monster_steps(_history.current_state(), _setup)
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
-	_apply_state(_history.push(ActionEndTurn.new(rng.seed)).state)
-	enemy_grid.play_attacks(attackers)
+	_play_monster_turn(steps, _history.push(ActionEndTurn.new(rng.seed)).state)
 
 
-func _enemies_with_intent(state: BattleState) -> Array[String]:
-	var out: Array[String] = []
-	if state == null:
-		return out
-	for id: String in state.enemies:
-		if not (state.enemies[id] as EnemyState).intent.is_empty():
-			out.append(id)
-	return out
+## Each monster swings and its hit shows before the next one goes; then the full end-of-turn state.
+func _play_monster_turn(steps: Array[Dictionary], final_state: BattleState) -> void:
+	_turn_blocker.visible = true
+	for step: Dictionary in steps:
+		enemy_grid.play_attacks([step["enemy_id"]] as Array[String])
+		await get_tree().create_timer(ATTACK_HIT_DELAY).timeout
+		_show_state(step["state"])
+		await get_tree().create_timer(ATTACK_GAP).timeout
+	_turn_blocker.visible = false
+	_apply_state(final_state)
 
 
 func _on_undo_pressed() -> void:
+	if _is_resolving_turn():
+		return
 	if _history != null and _history.can_undo():
 		_apply_state(_history.undo())
 
@@ -316,6 +341,16 @@ func _rebuild_battle() -> void:
 
 
 func _apply_state(state: BattleState) -> void:
+	_show_state(state)
+	match BattleRules.outcome(state, _history.can_undo()):
+		BattleRules.Outcome.LOST:
+			_on_battle_lost()
+		BattleRules.Outcome.WON:
+			_on_battle_won()
+
+
+## Shows `state` on every display without reacting to a win or loss.
+func _show_state(state: BattleState) -> void:
 	_current_state = state
 	BattleRules.sync_current_hp(state, _setup)
 	_refresh_enemy_grid(state)
@@ -327,11 +362,6 @@ func _apply_state(state: BattleState) -> void:
 	_refresh_wand_charges(state)
 	_debug_bar.set_undo_enabled(_history.can_undo())
 	_refresh_chrome()
-	match BattleRules.outcome(state, _history.can_undo()):
-		BattleRules.Outcome.LOST:
-			_on_battle_lost()
-		BattleRules.Outcome.WON:
-			_on_battle_won()
 
 
 func _refresh_wand_charges(state: BattleState) -> void:
@@ -651,6 +681,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _is_resolving_turn():
+		return
 	if event is InputEventKey and event.pressed \
 			and event.keycode == KEY_Z and event.ctrl_pressed:
 		_on_undo_pressed()
